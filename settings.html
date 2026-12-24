@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阿里云代理 · 连接设置</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f5;color:#162e37;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}main{margin:4vh auto;width:min(690px,94%)}header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}h1{font-size:23px}small,p{font-size:13px;color:#516970}article{background:white;border:1px solid #dbe5e6;border-radius:18px;box-shadow:0 8px 25px #16344309;padding:24px;margin:14px 0}section{display:grid;grid-template-columns:2fr 1fr;gap:16px}label{font-weight:550;font-size:14px}input,select{display:block;margin-top:5px;width:100%;border-radius:8px;padding:10px 12px;background:#fafcfd;border:1px solid #c8d6d9;font:inherit;font-weight:400;color:#172e38}input:focus,select:focus{outline:2px solid #1e938a}h2{font-size:17px;margin:0 0 16px}button{background:#09665f;padding:12px 28px;color:white;border:0;border-radius:10px;font-weight:600;font-size:15px;cursor:pointer}button:hover{background:#074d48}b{color:#087567}aside{border-radius:10px;padding:13px;background:#dcf5ec;overflow-wrap:anywhere}aside.warn{background:#fff0d6}p{margin:12px 0 0}.wide{grid-column:1/-1}@media(max-width:560px){section{grid-template-columns:1fr}header,footer{flex-wrap:wrap}}
+</style>
+<main><header><h1><b>⏻</b>　阿里云代理</h1><small>仅限本机　/　手动启动</small></header>
+{{if .Note}}<aside>{{.Note}}</aside>{{end}}{{if .Error}}<aside class="warn">{{.Error}}</aside>{{end}}
+<form method="post" autocomplete="off"><article><h2>SSH 连接</h2><section>
+{{with .Config}}
+<label>服务器地址或 SSH 别名<input name="host" required value="{{.Host}}" placeholder="server.example.com"></label>
+<label>SSH 端口<input name="ssh" type="number" min="1" max="65535" value="{{if .SSHPort}}{{.SSHPort}}{{end}}" placeholder="默认或 SSH 配置"></label>
+<label>用户名<input name="user" value="{{.User}}" placeholder="默认使用 SSH 配置"></label>
+<label>本机 SOCKS5 端口<input name="port" type="number" min="1024" max="65535" required value="{{.Port}}"></label>
+<label class="wide">私钥文件路径<input name="key" value="{{.Key}}" placeholder="~/.ssh/id_ed25519　留空使用 SSH 配置"></label>
+<label class="wide">预期出口 IP（可选）<input name="expected" value="{{.Expected}}" placeholder="填写后会提示出口是否一致"></label>
+{{end}}</section><p>请先在本机验证 SSH 服务器指纹并配置免密登录。这里只填文件路径，请勿粘贴私钥内容。</p></article>
+<article><h2>Firefox 自动切换</h2><section>
+<label>浏览器配置<select name="profile">{{range $i,$p:=.Profiles}}<option value="{{$i}}">{{$p.Name}}{{if $p.Managed}} · 已启用{{end}}</option>{{else}}<option value="">未发现配置，请先运行 Firefox</option>{{end}}</select></label>
+<label>保存时执行<select name="mode"><option value="">保持现状</option><option value="auto">开启自动切换</option><option value="manual">改为手动代理</option></select></label></section>
+<p>自动模式优先使用本机 SOCKS5，代理关闭或意外断开时可能直连。更改模式后请重启 Firefox 一次。手动模式下关闭隧道会导致浏览器无法联网。</p></article>
+<footer><small>页面有效期 10 分钟。保存后可关闭此页。</small><button>保存设置</button></footer></form></main></html>
