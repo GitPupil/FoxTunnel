@@ -22,12 +22,20 @@ type Config struct {
 
 var home, _ = os.UserHomeDir()
 var base, _ = os.UserConfigDir()
-var dir = filepath.Join(base, "AliyunTray")
+var dir = filepath.Join(base, "FoxTunnel")
 var configPath = filepath.Join(dir, "connection.json")
 
+// Use the previous installation until the first explicit save in FoxTunnel.
+func readConnection(path, legacy string) ([]byte, error) {
+	b, err := os.ReadFile(path)
+	if os.IsNotExist(err) {
+		return os.ReadFile(legacy)
+	}
+	return b, err
+}
 func load() (Config, error) {
 	c := Config{Port: 1080}
-	b, e := os.ReadFile(configPath)
+	b, e := readConnection(configPath, filepath.Join(base, "AliyunTray", "connection.json"))
 	if e == nil {
 		e = json.Unmarshal(b, &c)
 	}
@@ -116,7 +124,7 @@ const (
 	quit
 )
 
-var titles = []string{"阿里云代理", "出口 IP   —", "SOCKS5", "开启代理", "关闭代理", "刷新出口 IP", "用 Firefox 查看实际出口", "连接与 Firefox 设置…", "退出并关闭代理"}
+var titles = []string{"FoxTunnel", "出口 IP   —", "SOCKS5", "开启代理", "关闭代理", "刷新出口 IP", "用 Firefox 查看实际出口", "连接与 Firefox 设置…", "退出并关闭代理"}
 
 type View struct {
 	Status, IP, Addr string
@@ -136,7 +144,7 @@ func snapshot() View { mu.Lock(); defer mu.Unlock(); return view }
 func (v View) label(i int) (string, bool) {
 	switch i {
 	case info:
-		return "阿里云代理  ·  " + v.Status, false
+		return "FoxTunnel  ·  " + v.Status, false
 	case ipLine:
 		return "出口 IP   " + v.IP, false
 	case endpoint:

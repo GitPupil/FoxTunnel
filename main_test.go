@@ -25,7 +25,7 @@ func TestFirefox(t *testing.T) {
 		if len(p) != 1 || p[0].Managed != mode {
 			t.Fatal(p)
 		}
-		b, _ := os.ReadFile(filepath.Join(root, "AliyunTray.pac"))
+		b, _ := os.ReadFile(filepath.Join(root, "FoxTunnel.pac"))
 		if !strings.Contains(string(b), "127.0.0.1:22080; DIRECT") {
 			t.Fatal(string(b))
 		}
@@ -100,4 +100,47 @@ func TestTunnel(t *testing.T) {
 		t.Fatal(e)
 	}
 	l.Close()
+}
+
+func TestLegacyProfile(t *testing.T) {
+	d := t.TempDir()
+	legacy := filepath.Join(d, "legacy.json")
+	current := filepath.Join(d, "connection.json")
+	os.WriteFile(legacy, []byte("old"), 0600)
+	b, e := readConnection(current, legacy)
+	if e != nil || string(b) != "old" {
+		t.Fatal(e)
+	}
+	os.WriteFile(current, []byte("new"), 0600)
+	b, e = readConnection(current, legacy)
+	if e != nil || string(b) != "new" {
+		t.Fatal(e)
+	}
+	old := strings.ReplaceAll(prefs(d, true), "FoxTunnel", "AliyunTray")
+	if e = os.WriteFile(filepath.Join(d, "user.js"), []byte(old), 0600); e != nil {
+		t.Fatal(e)
+	}
+	if e = setFirefox(d, 1080, true); e != nil {
+		t.Fatal(e)
+	}
+	b, e = os.ReadFile(filepath.Join(d, "user.js"))
+	if e != nil || string(b) != prefs(d, true) {
+		t.Fatal("profile upgrade failed")
+	}
+}
+
+func TestDocumentationPage(t *testing.T) {
+	path := os.Getenv("FOXTUNNEL_DEMO_HTML")
+	if path == "" {
+		t.Skip("optional screenshot fixture")
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	example := Config{Host: "ssh.example.com", User: "tunnel", Key: "~/.ssh/id_ed25519", Expected: "203.0.113.42", SSHPort: 22, Port: 1080}
+	if err = form.Execute(f, map[string]any{"Config": example, "Profiles": []Profile{{Name: "default-release", Managed: true}}}); err != nil {
+		t.Fatal(err)
+	}
 }

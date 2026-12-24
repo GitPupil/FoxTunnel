@@ -1,0 +1,65 @@
+# FoxTunnel
+
+**Switch an SSH SOCKS5 tunnel from the Windows tray or macOS menu bar and let Firefox follow.**
+
+[简体中文](README.md) · [Security and privacy](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+
+FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser extension or system proxy change is required. It starts manually and stays disconnected on normal launch. The current interface is in Simplified Chinese. The menu translations below match the app.
+
+> **Automatic mode allows direct connections.** When the proxy stops or SSH fails, Firefox may use the local network and reveal your normal public IP. An unexpected exit IP triggers a warning only. Avoid automatic mode if direct connections must be blocked.
+
+## Choose a package
+
+| Platform | Archive | Status |
+| --- | --- | --- |
+| Windows x64 | `FoxTunnel-Windows-x64.zip` | Built and tested on Windows |
+| macOS 13+, Intel and Apple Silicon | `FoxTunnel-macOS-Universal.zip` | Cross-compiled, pending testing on a Mac |
+
+**v2.1.0-rc.1** is a release candidate. Neither package carries a publisher signature. The Mac app has not been notarized by Apple. OS policy may prevent launch. Obtain packages from a trusted source and compare their SHA-256 hashes with `FoxTunnel-SHA256SUMS.txt`.
+
+## Set up Firefox
+
+1. Use an authorized SSH server that permits dynamic forwarding. Install OpenSSH, curl and Firefox. Start Firefox once to create a profile.
+2. Test SSH with your own details, for example `ssh tunnel@ssh.example.com`. Verify the server fingerprint independently. Use a dedicated unprivileged account and a key or SSH agent that can authenticate noninteractively.
+3. Extract and run `FoxTunnel.exe` on Windows. On Mac, move `FoxTunnel.app` to Applications and launch it. The local settings page opens on first use. To reopen it, select **连接与 Firefox 设置**.
+4. Enter a hostname or SSH alias. Leave username, SSH port and key path blank to use your SSH defaults. Enter a key path only, never the private key contents. The local SOCKS5 port defaults to `1080`.
+5. Choose the intended Firefox profile. Under **保存时执行**, select **开启自动切换** (enable automatic switching), then **保存设置** (save). Fully quit and reopen Firefox once. The default **保持现状** leaves browser settings unchanged.
+6. Select **开启代理** (connect). Use **用 Firefox 查看实际出口** to check the browser exit IP. Select **关闭代理** (disconnect) and reload the same page to check the direct route. Existing connections may need to be reopened.
+
+![FoxTunnel settings page with example data](docs/images/settings.png)
+
+The example hostname and IP are placeholders. The local settings page expires after ten minutes.
+
+## Tray controls
+
+| Menu | Action |
+| --- | --- |
+| 开启代理 / 关闭代理 | Start or stop the SSH tunnel managed by FoxTunnel |
+| 刷新出口 IP | Check the proxy exit IP through SOCKS5 |
+| 用 Firefox 查看实际出口 | Check a new request in Firefox |
+| 连接与 Firefox 设置 | View errors and settings. Disconnect before changing the connection |
+| 退出并关闭代理 | Stop the tunnel and quit |
+
+Green means the exit check passed. Orange indicates a pending check or a problem. Gray means disconnected. Check your SSH login and port availability if startup fails. Loopback port `47183` is reserved for single-instance detection. In manual proxy mode, stopping SSH can leave Firefox offline.
+
+## Upgrade and removal
+
+Quit AliyunTray before launching FoxTunnel. Without a new configuration, FoxTunnel reads legacy settings until the first save. It leaves the original connection file in place. New configuration paths are `%APPDATA%\FoxTunnel\connection.json` on Windows and `~/Library/Application Support/FoxTunnel/connection.json` on Mac.
+
+Automatic mode manages `user.js` and `FoxTunnel.pac` in the selected Firefox profile. The app refuses to overwrite unrelated user.js files. To uninstall, locate the root directory via `about:profiles`, quit both apps and back up the profile. Move aside only files created by FoxTunnel or its predecessor (including legacy `AliyunTray.pac` if applicable). Reopen Firefox, restore your previous network settings and remove the application and its configuration directory as needed.
+
+## Build from source
+
+Use Windows or macOS with the Go toolchain specified by go.mod and Python 3.10 or newer. Run these commands from the repository root.
+
+```sh
+go mod download
+go mod verify
+go vet ./...
+go test ./...
+python package.py
+```
+
+Use `python3` if needed. The script writes both archives and their checksum file to `dist/`. Optionally run `python test_switch.py` with Firefox installed. It uses a temporary profile and local test servers. Set `FIREFOX_BIN` to override the executable path. Default unit tests require no SSH account.
+
+FoxTunnel is MIT licensed. Packages include Go, purego and systray license texts in `licenses/`. This independent project is unaffiliated with Mozilla and cloud providers.

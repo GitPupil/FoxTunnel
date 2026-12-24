@@ -45,7 +45,7 @@ func openURL(url string, firefox bool) error {
 }
 func alert(s string) {
 	msg, _ := syscall.UTF16PtrFromString(s)
-	title, _ := syscall.UTF16PtrFromString("阿里云代理")
+	title, _ := syscall.UTF16PtrFromString("FoxTunnel")
 	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(msg)), uintptr(unsafe.Pointer(title)), 0)
 }
 func icon(n int) []byte {
@@ -99,7 +99,7 @@ func runTray() {
 				if v.Color != last.Color {
 					tray.SetIcon(icon(v.Color))
 				}
-				tray.SetTooltip("阿里云代理 · " + v.Status + "  " + v.IP)
+				tray.SetTooltip("FoxTunnel · " + v.Status + "  " + v.IP)
 				for i, item := range items {
 					label, on := v.label(i)
 					item.SetTitle(label)

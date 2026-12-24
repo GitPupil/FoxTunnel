@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-//go:embed AliyunTray.pac
+//go:embed FoxTunnel.pac
 var pac string
 
 //go:embed settings.html
@@ -46,7 +46,7 @@ func profiles(root string) []Profile {
 			return
 		}
 		data, _ := os.ReadFile(filepath.Join(p, "user.js"))
-		managed := string(data) == prefs(p, true)
+		managed := matchesPrefs(string(data), prefs(p, true))
 		item := Profile{section["Name"], p, managed}
 		if managed || section["Default"] == "1" {
 			list = append([]Profile{item}, list...)
@@ -77,8 +77,11 @@ func ffroot() string {
 	}
 	return filepath.Join(base, "Mozilla", "Firefox")
 }
+func matchesPrefs(data, want string) bool {
+	return data == want || data == strings.ReplaceAll(want, "FoxTunnel", "AliyunTray")
+}
 func prefs(p string, auto bool) string {
-	name := filepath.ToSlash(filepath.Join(p, "AliyunTray.pac"))
+	name := filepath.ToSlash(filepath.Join(p, "FoxTunnel.pac"))
 	if !strings.HasPrefix(name, "/") {
 		name = "/" + name
 	}
@@ -87,7 +90,7 @@ func prefs(p string, auto bool) string {
 	if !auto {
 		mode, timeout, uri = 1, 1800, ""
 	}
-	return fmt.Sprintf("// Managed by AliyunTray for Firefox\r\nuser_pref(\"network.proxy.autoconfig_url\", %q);\r\nuser_pref(\"network.proxy.failover_timeout\", %d);\r\nuser_pref(\"network.proxy.socks_remote_dns\", true);\r\nuser_pref(\"network.proxy.type\", %d);\r\n", uri, timeout, mode)
+	return fmt.Sprintf("// Managed by FoxTunnel for Firefox\r\nuser_pref(\"network.proxy.autoconfig_url\", %q);\r\nuser_pref(\"network.proxy.failover_timeout\", %d);\r\nuser_pref(\"network.proxy.socks_remote_dns\", true);\r\nuser_pref(\"network.proxy.type\", %d);\r\n", uri, timeout, mode)
 }
 func manual(p string, port int) string {
 	return prefs(p, false) + fmt.Sprintf("user_pref(\"network.proxy.socks\", \"127.0.0.1\");\r\nuser_pref(\"network.proxy.socks_port\", %d);\r\nuser_pref(\"network.proxy.socks_version\", 5);\r\n", port)
@@ -102,10 +105,10 @@ func setFirefox(p string, port int, auto bool) error {
 	if _, suffix, found := strings.Cut(string(old), "network.proxy.socks_port\", "); found {
 		fmt.Sscanf(suffix, "%d", &prevPort)
 	}
-	if e == nil && string(old) != prefs(p, true) && string(old) != prefs(p, false) && string(old) != manual(p, prevPort) {
+	if e == nil && !matchesPrefs(string(old), prefs(p, true)) && !matchesPrefs(string(old), prefs(p, false)) && !matchesPrefs(string(old), manual(p, prevPort)) {
 		return errors.New("保留了原有 user.js，请在 Firefox 中手动配置")
 	}
-	target := filepath.Join(p, "AliyunTray.pac")
+	target := filepath.Join(p, "FoxTunnel.pac")
 	previous, err := os.ReadFile(target)
 	if err != nil && !os.IsNotExist(err) {
 		return err
@@ -155,6 +158,9 @@ func save(r *http.Request, ps []Profile) (string, error) {
 	}
 	note := "设置已保存。请从托盘或菜单栏开启代理。"
 	if val("mode") != "" {
+		if val("mode") != "auto" && val("mode") != "manual" {
+			return "", errors.New("未知代理模式")
+		}
 		n, err := strconv.Atoi(val("profile"))
 		if err != nil || n < 0 || n >= len(ps) {
 			return "", errors.New("请先打开一次 Firefox 并选择配置")

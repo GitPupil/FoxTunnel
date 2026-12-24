@@ -1,0 +1,57 @@
+name: FoxTunnel checks and packages
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test -count=1 ./...
+  package:
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: go mod download
+      - run: go mod verify
+      - run: python package.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FoxTunnel-packages
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            dist/FoxTunnel-Windows-x64.zip
+            dist/FoxTunnel-macOS-Universal.zip
+            dist/FoxTunnel-SHA256SUMS.txt

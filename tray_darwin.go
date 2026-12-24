@@ -18,7 +18,7 @@ func openURL(url string, firefox bool) error {
 }
 func alert(s string) {
 	exec.Command("/usr/bin/osascript", "-e", `on run argv
- display dialog (item 1 of argv) with title "阿里云代理" buttons {"好"}
+ display dialog (item 1 of argv) with title "FoxTunnel" buttons {"好"}
  end run`, "--", s).Run()
 }
 

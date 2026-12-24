@@ -1,4 +1,9 @@
+import os, shutil, sys
 import http.server, socket, threading, tempfile, pathlib, subprocess, json, time, struct
+firefox = os.getenv("FIREFOX_BIN") or shutil.which("firefox") or (
+    "/Applications/Firefox.app/Contents/MacOS/firefox" if sys.platform == "darwin"
+    else r"C:\Program Files\Mozilla Firefox\firefox.exe"
+)
 log=[]
 class Handler(http.server.BaseHTTPRequestHandler):
  def log_message(self,*a): pass
@@ -41,9 +46,9 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
  d=pathlib.Path(tmp)
  pac=d/'proxy.pac'
- pac.write_text(pathlib.Path("AliyunTray.pac").read_text().replace(":1080",":22181"))
+ pac.write_text(pathlib.Path("FoxTunnel.pac").read_text().replace(":1080",":22181"))
  prefs={'network.proxy.type':2,'network.proxy.autoconfig_url':pac.as_uri(),'network.proxy.failover_timeout':0,'network.proxy.socks_remote_dns':True,'network.dns.localDomains':'route.test','network.trr.mode':5,'browser.shell.checkDefaultBrowser':False}
  (d/'user.js').write_text(''.join('user_pref("'+k+'", '+json.dumps(v)+');\n' for k,v in prefs.items()))
- subprocess.run([r'C:\Program Files\Mozilla Firefox\firefox.exe','-headless','-no-remote','-profile',tmp,'--screenshot',str(d/'result.png'),'http://127.0.0.1:%s/'%server.server_port],timeout=40)
+ subprocess.run([firefox,'-headless','-no-remote','-profile',tmp,'--screenshot',str(d/'result.png'),'http://127.0.0.1:%s/'%server.server_port],timeout=60,check=True)
  print(log)
  assert [a[0] for a in log]==['direct','proxy','direct','proxy','direct']

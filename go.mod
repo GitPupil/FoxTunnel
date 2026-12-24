@@ -1,4 +1,4 @@
-module aliyuntray
+module foxtunnel
 
 go 1.27.5
 

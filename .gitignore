@@ -71,3 +71,8 @@ coverage.*
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Private history backups and local executables
+*.bundle
+/FoxTunnel
+/foxtunnel
