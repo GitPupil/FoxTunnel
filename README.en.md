@@ -8,14 +8,23 @@ FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser ext
 
 > **Automatic mode allows direct connections.** When the proxy stops or SSH fails, Firefox may use the local network and reveal your normal public IP. An unexpected exit IP triggers a warning only. Avoid automatic mode if direct connections must be blocked.
 
-## Choose a package
+## Download v2.3.0-rc.1 · Pre-release
 
-| Platform | Archive | Status |
+[Release notes](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.3.0-rc.1) · [SHA-256 checksums](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.1/FoxTunnel-SHA256SUMS.txt)
+
+| Platform | Download | Verification |
 | --- | --- | --- |
-| Windows x64 | `FoxTunnel-Windows-x64.zip` | Built and tested on Windows |
-| macOS 13+, Intel and Apple Silicon | `FoxTunnel-macOS-Universal.zip` | Cross-compiled, pending testing on a Mac |
+| Windows x64 | [Windows ZIP](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.1/FoxTunnel-Windows-x64.zip) | Tested on Windows |
+| macOS 13+, Intel and Apple Silicon | [Universal Mac ZIP](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.1/FoxTunnel-macOS-Universal.zip) | Cross-compiled, pending Mac hardware testing |
 
-**v2.3.0-rc.1** is a release candidate with server congestion control switching. Neither package carries a publisher signature. The Mac app has not been notarized by Apple. OS policy may prevent launch. Obtain packages from a trusted source and compare their SHA-256 hashes with `FoxTunnel-SHA256SUMS.txt`.
+Neither app carries a publisher signature. The Mac app has not been notarized by Apple. Before extracting, run the command for your platform in the download folder and compare the result with the matching entry in the checksum file.
+
+- Windows PowerShell　`Get-FileHash .\FoxTunnel-Windows-x64.zip -Algorithm SHA256`
+- macOS Terminal　`shasum -a 256 FoxTunnel-macOS-Universal.zip`
+
+### Upgrading from v2.1
+
+Quit the old app first. FoxTunnel keeps your connection settings. Leave **跟随服务器默认配置** (server default) selected for ordinary SSH accounts. For multiple concurrent connections, try four tunnels and click the speed row to see how traffic is distributed. Select BBR or CUBIC only on a Linux server you administer.
 
 ## Set up Firefox
 
@@ -38,7 +47,7 @@ One SOCKS5 endpoint distributes new TCP connections among independent SSH proces
 
 The tray displays available/desired tunnels. Remaining tunnels accept new connections after a failure. Refresh affected pages. Temporary failures retry after 2 seconds with exponential backoff capped at 60 seconds. Authentication and host key failures require attention. Manual stop or quit cancels retries. If all tunnels fail, Firefox automatic mode may connect directly. Each exit check samples one tunnel.
 
-### Server congestion control
+## Server congestion control
 
 The tray offers server default (the initial setting), CUBIC and BBR. The choice is saved locally. Switching while connected rebuilds the tunnels and may allow direct fallback in Firefox. Switching while stopped does not start the proxy. Server default runs no remote commands.
 
@@ -46,7 +55,7 @@ Explicit modes require an authorized Linux host with Python 3, ss and privileges
 
 Only one managed session may run per server. Workers reconnect independently. If the management channel fails, check the server default before restarting the proxy. The remote helper attempts cleanup on EOF or timeout. A forced kill on the server can prevent cleanup.
 
-### Live monitor
+## Live monitor
 
 Click the download/upload rate row to open a loopback-only dashboard. Every second it shows total and per-tunnel speeds, availability, connections, setup time and retries. Reopen it after two hours. Counters include SOCKS overhead. Setup time includes the remote destination connection and is distinct from ping. Metrics use existing traffic and remain in memory. Long-lived streams stay on their original tunnel.
 
@@ -55,6 +64,8 @@ Click the download/upload rate row to open a loopback-only dashboard. Every seco
 | Menu | Action |
 | --- | --- |
 | 开启代理 / 关闭代理 | Start or stop the SSH tunnel managed by FoxTunnel |
+| 拥塞控制 | Choose server default, CUBIC or BBR. Switching rebuilds active tunnels. |
+| ↓ / ↑ | Check per-tunnel throughput, active connections and retries |
 | 刷新出口 IP | Check the proxy exit IP through SOCKS5 |
 | 用 Firefox 查看实际出口 | Check a new request in Firefox |
 | 连接与 Firefox 设置 | View errors and settings. Disconnect before changing the connection |

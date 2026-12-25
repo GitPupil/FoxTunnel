@@ -8,14 +8,23 @@ FoxTunnel 使用系统 OpenSSH 在本机建立 SOCKS5 隧道。它可以单独�
 
 > **自动模式允许直连。** 如果代理关闭或 SSH 意外中断，Firefox 可能改用本地网络，网站会看到当前网络的公网 IP。出口 IP 不匹配只触发提示。需要阻止直连时请勿依赖自动模式。
 
-## 选择版本
+## 下载 v2.3.0-rc.1 预发布版
 
-| 平台 | 文件 | 验证状态 |
+[发布说明](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.3.0-rc.1) · [SHA-256 校验文件](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.1/FoxTunnel-SHA256SUMS.txt)
+
+| 平台 | 下载 | 验证状态 |
 | --- | --- | --- |
-| Windows x64 | `FoxTunnel-Windows-x64.zip` | Windows 环境构建和测试 |
-| macOS 13+，Intel 和 Apple Silicon | `FoxTunnel-macOS-Universal.zip` | 已交叉构建，待 Mac 实机验证 |
+| Windows x64 | [Windows ZIP](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.1/FoxTunnel-Windows-x64.zip) | 已在 Windows 测试 |
+| macOS 13+，Intel 和 Apple Silicon | [Mac 通用版 ZIP](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.1/FoxTunnel-macOS-Universal.zip) | 已交叉构建，待 Mac 实机验证 |
 
-当前为 **v2.3.0-rc.1 拥塞控制候选版**。两个压缩包均未使用发行者证书签名，Mac 版未经过 Apple 公证，系统可能阻止启动。请从可信渠道获取程序，核对 `FoxTunnel-SHA256SUMS.txt` 中对应文件的 SHA-256。
+两个应用均无发行者证书签名，Mac 版未经过 Apple 公证。解压前可在下载目录运行以下命令，将结果与上方校验文件中同名文件的值逐字比对。
+
+- Windows PowerShell　`Get-FileHash .\FoxTunnel-Windows-x64.zip -Algorithm SHA256`
+- macOS 终端　`shasum -a 256 FoxTunnel-macOS-Universal.zip`
+
+### 从 v2.1 升级
+
+退出旧版后再打开新版，原连接设置会保留。首次使用建议保留 **跟随服务器默认配置**，这个选项无需服务器管理权限。需要同时处理多条连接时，可先试 4 条隧道，点击托盘网速行查看各条隧道的负载。只有在你负责管理的 Linux 服务器上才考虑指定 BBR 或 CUBIC。
 
 ## 第一次使用
 
@@ -38,7 +47,7 @@ Firefox 始终连接同一个 SOCKS5 端口。每条隧道使用独立 SSH 进�
 
 托盘显示可用数和设置数，例如 7/8 表示有 7 条可用。某条隧道退出后，其他隧道继续接收新请求，受影响的页面可能需要刷新。临时网络故障会触发自动重连，重试间隔从 2 秒逐步增加至 60 秒。认证失败、主机密钥验证失败等错误需检查配置。手动关闭或退出会取消重试。全部断开时，Firefox 自动模式可能直连。出口检测每次通过其中一条隧道进行。
 
-### 服务器拥塞控制
+## 服务器拥塞控制
 
 在托盘选择 **跟随服务器默认配置**、**CUBIC** 或 **BBR**。原有配置默认跟随服务器，无需运行远端脚本。选择会保存在本机。代理关闭时选择不会启动代理。运行中切换会断开并重新建立全部隧道，正在传输的数据可能中断，Firefox 自动模式可能直连。也可以关闭代理后在设置页保存选择。
 
@@ -46,7 +55,7 @@ Firefox 始终连接同一个 SOCKS5 端口。每条隧道使用独立 SSH 进�
 
 同一服务器一次只允许一个指定算法的管理会话。单条隧道掉线会重连。若控制连接中断，程序会停止代理并提示检查，确认后可手动重开。远端脚本遇到连接关闭或超时会尝试恢复，单次变更窗口限制为 35 秒。服务器进程被强制杀死等情况可能阻止清理。若有异常请查看设置页提示，核对服务器的 `sysctl net.ipv4.tcp_congestion_control`。
 
-### 实时监控
+## 实时监控
 
 点击托盘的 **↓ 下载 / ↑ 上传** 网速行，打开仅限本机的实时监控页。每秒显示总网速、活动连接数和各隧道的状态、上下行速率、建连耗时与重试次数。两小时后页面失效，可从菜单重新打开。程序不会保存监控历史、网址或视频内容。
 
@@ -57,6 +66,8 @@ Firefox 始终连接同一个 SOCKS5 端口。每条隧道使用独立 SSH 进�
 | 菜单 | 功能 |
 | --- | --- |
 | 开启代理 / 关闭代理 | 启动或结束当前程序管理的 SSH 隧道 |
+| 拥塞控制 | 选择跟随服务器、CUBIC 或 BBR，在线切换会重建隧道 |
+| 下载 / 上传 | 查看各隧道的速率、活动连接和重试次数 |
 | 刷新出口 IP | 通过 SOCKS5 检测代理出口和检测时间 |
 | 用 Firefox 查看实际出口 | 在浏览器中检查新请求使用的网络 |
 | 连接与 Firefox 设置 | 查看连接错误，修改连接前先关闭代理 |
