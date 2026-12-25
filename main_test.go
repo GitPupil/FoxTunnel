@@ -139,7 +139,7 @@ func TestDocumentationPage(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	example := Config{Host: "ssh.example.com", User: "tunnel", Key: "~/.ssh/id_ed25519", Expected: "203.0.113.42", SSHPort: 22, Port: 1080}
+	example := Config{Host: "ssh.example.com", User: "tunnel", Key: "~/.ssh/id_ed25519", Expected: "203.0.113.42", SSHPort: 22, Port: 1080, Tunnels: 4}
 	if err = form.Execute(f, map[string]any{"Config": example, "Profiles": []Profile{{Name: "default-release", Managed: true}}}); err != nil {
 		t.Fatal(err)
 	}

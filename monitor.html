@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FoxTunnel · 隧道监控</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f8;color:#17263c;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;margin:0;font-variant-numeric:tabular-nums}main{width:min(970px,95%);margin:36px auto}
+header,section,h1{display:flex;align-items:center;gap:14px}header{justify-content:space-between}h1{font-size:24px;margin:0}svg{width:38px}
+section{margin:22px 0}article,div{background:white;border:1px solid #dae3ec;border-radius:14px;overflow:auto}article{flex:1;padding:16px 20px}
+strong{display:block;font-size:23px;color:#182e47}article:first-child strong,b{color:#087565}p,small,article,th{color:#5a6d83}small,p{font-size:13px}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}td,th{padding:13px 16px;border-bottom:1px solid #e6edf3}th{background:#f8fafc;font-weight:500}tr:last-child td{border:0}
+span{color:#9e580b;font-weight:600}progress{height:7px;width:76px;margin-left:9px;accent-color:#148775}p{margin:14px 4px}
+@media(max-width:760px){section{display:grid;grid-template-columns:1fr 1fr}strong{font-size:18px}header{flex-wrap:wrap}}
+</style>
+<main><header><h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#173149"/><path d="M6 7l10 6h8L34 7l-2 17-12 10L8 24z" fill="#ff8b40"/><path d="M8 18l9 5 3 7 3-7 9-5-2 7-10 9-10-9z" fill="#fff3dc"/><path d="M17 29h6l-3 3z" fill="#173149"/></svg>FoxTunnel　隧道监控</h1><small id="live">每秒刷新 · 仅限本机</small></header>
+<section><article>总下载<strong id="Down">—</strong></article><article>总上传<strong id="Up">—</strong></article><article>在线隧道<strong id="Online">—</strong></article><article>活动连接<strong id="Active">—</strong></article></section>
+<div><table><thead><tr><th>隧道</th><th>状态</th><th>连接数</th><th>下载</th><th>上传</th><th>建连耗时</th><th>重试次数</th></tr></thead><tbody></tbody></table></div>
+<p>条形长度相对于当前最快的隧道。建连耗时为近期 SOCKS5 连接请求的平滑响应时间，含目标站点响应。没有近期样本时显示“—”。</p>
+</main>
+<script nonce="{{.}}">
+const el=id=>document.getElementById(id);
+async function update(){
+ try{
+ const r=await fetch(location.pathname+'/data',{cache:'no-store'});if(!r.ok)throw Error()
+ const data=await r.json()
+ for(const k of ['Down','Up','Active'])el(k).textContent=data[k]
+ el('Online').textContent=data.Online+' / '+data.Total
+ const body=document.querySelector('tbody');body.replaceChildren()
+ for(const w of data.Rows||[]){
+ const tr=body.insertRow()
+ tr.insertCell().textContent='#'+String(w.ID).padStart(2,'0')
+ tr.insertCell().appendChild(document.createElement(w.Online?'b':'span')).textContent=w.State
+ tr.insertCell().textContent=w.Active
+ const down=tr.insertCell();down.textContent=w.Down
+ const bar=down.appendChild(document.createElement('progress'));bar.max=100;bar.value=w.Load
+ for(const k of ['Up','Delay','Retries'])tr.insertCell().textContent=w[k]
+ }
+ el('live').textContent=(data.Total?'每秒刷新':'代理已关闭')+' · '+new Date().toLocaleTimeString()
+ setTimeout(update,1000)
+ }catch{el('live').textContent='监控已停止 · 请从托盘重新打开'}
+}
+update()
+</script></html>

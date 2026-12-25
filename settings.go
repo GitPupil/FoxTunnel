@@ -23,7 +23,11 @@ var pac string
 
 //go:embed settings.html
 var page string
-var form = template.Must(template.New("settings").Parse(page))
+var form = template.Must(template.New("settings").Funcs(template.FuncMap{
+	"options": func() []int { return []int{1, 4, 8, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16} },
+	"mode":    func(n int) string { return Config{Tunnels: n}.mode() },
+	"count":   func(c Config) int { return c.count() },
+}).Parse(page))
 
 type Profile struct {
 	Name, Path string
@@ -148,12 +152,17 @@ func save(r *http.Request, ps []Profile) (string, error) {
 			return "", errors.New("请检查 SSH 端口")
 		}
 	}
-	c := Config{val("host"), val("user"), val("key"), val("expected"), sshPort, port}
+	count, err := strconv.Atoi(val("tunnels"))
+	if err != nil || count < 1 || count > 16 {
+		return "", errors.New("请选择 1 至 16 条隧道")
+	}
+	c := Config{Host: val("host"), User: val("user"), Key: val("key"), Expected: val("expected"), SSHPort: sshPort, Port: port, Tunnels: count}
 	if e = c.validate(); e != nil {
 		return "", e
 	}
 	old, _ := load()
-	if child != nil && old != c {
+	old.Tunnels = old.count()
+	if current != nil && old != c {
 		return "", errors.New("请先关闭代理，再更改连接参数")
 	}
 	note := "设置已保存。请从托盘或菜单栏开启代理。"
@@ -180,13 +189,15 @@ func save(r *http.Request, ps []Profile) (string, error) {
 	if e = write(configPath, b); e != nil {
 		return "", e
 	}
-	if child == nil {
-		view = View{Status: "已关闭", Addr: c.addr(), IP: "—"}
+	if current == nil {
+		view = View{Status: "已关闭", Addr: c.addr(), IP: "—", Total: c.count()}
 		reason = ""
 	}
 	return note, nil
 }
-func openSettings() {
+func openSettings() { openLocalPage(false) }
+func openMonitor()  { openLocalPage(true) }
+func openLocalPage(monitorOnly bool) {
 	l, e := net.Listen("tcp4", "127.0.0.1:0")
 	if e != nil {
 		alert(e.Error())
@@ -196,10 +207,31 @@ func openSettings() {
 	host := l.Addr().String()
 	origin := "http://" + host
 	path := "/" + rand.Text()
-	ps := profiles(ffroot())
+	var ps []Profile
+	if !monitorOnly {
+		ps = profiles(ffroot())
+	}
 	server := &http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, MaxHeaderBytes: 16384}
 	server.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Host != host || r.URL.Path != path {
+		if monitorOnly && r.Host == host && r.Method == "GET" {
+			w.Header().Set("Cache-Control", "no-store")
+			w.Header().Set("Referrer-Policy", "no-referrer")
+			w.Header().Set("X-Content-Type-Options", "nosniff")
+			switch r.URL.Path {
+			case path:
+				nonce := rand.Text()
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.Header().Set("Content-Security-Policy", "default-src 'none'; connect-src 'self'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
+				dashboard.Execute(w, nonce)
+			case path + "/data":
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(readings())
+			default:
+				http.NotFound(w, r)
+			}
+			return
+		}
+		if monitorOnly || r.Host != host || r.URL.Path != path {
 			http.NotFound(w, r)
 			return
 		}
@@ -233,11 +265,17 @@ func openSettings() {
 		mu.Unlock()
 		form.Execute(w, map[string]any{"Config": c, "Profiles": ps, "Note": note, "Error": msg})
 	})
-	time.AfterFunc(10*time.Minute, func() { server.Close() })
-	go server.Serve(l)
-	if err := openURL(origin+path, false); err != nil {
-		alert(err.Error())
-		return
+	lifetime := 10 * time.Minute
+	if monitorOnly {
+		lifetime = 2 * time.Hour
 	}
-	time.Sleep(10 * time.Minute)
+	timer := time.AfterFunc(lifetime, func() { server.Close() })
+	defer timer.Stop()
+	go func() {
+		if err := openURL(origin+path, false); err != nil {
+			alert(err.Error())
+			server.Close()
+		}
+	}()
+	server.Serve(l)
 }

@@ -15,7 +15,7 @@ FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser ext
 | Windows x64 | `FoxTunnel-Windows-x64.zip` | Built and tested on Windows |
 | macOS 13+, Intel and Apple Silicon | `FoxTunnel-macOS-Universal.zip` | Cross-compiled, pending testing on a Mac |
 
-**v2.1.0-rc.1** is a release candidate. Neither package carries a publisher signature. The Mac app has not been notarized by Apple. OS policy may prevent launch. Obtain packages from a trusted source and compare their SHA-256 hashes with `FoxTunnel-SHA256SUMS.txt`.
+**v2.2.0-rc.1** is a release candidate with multi-tunnel support. Neither package carries a publisher signature. The Mac app has not been notarized by Apple. OS policy may prevent launch. Obtain packages from a trusted source and compare their SHA-256 hashes with `FoxTunnel-SHA256SUMS.txt`.
 
 ## Set up Firefox
 
@@ -29,6 +29,18 @@ FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser ext
 ![FoxTunnel settings page with example data](docs/images/settings.png)
 
 The example hostname and IP are placeholders. The local settings page expires after ten minutes.
+
+## Load balancing
+
+Disconnect, click the mode row or **连接与 Firefox 设置**, and choose **负载均衡模式**. Select standard (1), balanced (4), high speed (8) or a custom count (1–16). Save and reconnect. Existing configurations use one tunnel by default. No browser restart is needed when only the count changes.
+
+One SOCKS5 endpoint distributes new TCP connections among independent SSH processes on temporary loopback ports. New connections are assigned using observed throughput, SOCKS5 setup latency and active load. Stale samples return to neutral weights. Ties rotate. One connection stays on one tunnel. Start with four if your server allows multiple sessions.
+
+The tray displays available/desired tunnels. Remaining tunnels accept new connections after a failure. Refresh affected pages. Temporary failures retry after 2 seconds with exponential backoff capped at 60 seconds. Authentication and host key failures require attention. Manual stop or quit cancels retries. If all tunnels fail, Firefox automatic mode may connect directly. Each exit check samples one tunnel.
+
+### Live monitor
+
+Click the download/upload rate row to open a loopback-only dashboard. Every second it shows total and per-tunnel speeds, availability, connections, setup time and retries. Reopen it after two hours. Counters include SOCKS overhead. Setup time includes the remote destination connection and is distinct from ping. Metrics use existing traffic and remain in memory. Long-lived streams stay on their original tunnel.
 
 ## Tray controls
 

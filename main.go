@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"os"
 	"os/exec"
@@ -17,7 +18,7 @@ import (
 
 type Config struct {
 	Host, User, Key, Expected string
-	SSHPort, Port             int
+	SSHPort, Port, Tunnels    int
 }
 
 var home, _ = os.UserHomeDir()
@@ -47,7 +48,27 @@ func (c Config) key() string {
 	}
 	return c.Key
 }
+func (c Config) count() int {
+	if c.Tunnels == 0 {
+		return 1
+	}
+	return c.Tunnels
+}
+func (c Config) mode() string {
+	switch c.count() {
+	case 1:
+		return "标准"
+	case 4:
+		return "均衡"
+	case 8:
+		return "高速"
+	}
+	return "自定义"
+}
 func (c Config) validate() error {
+	if c.count() < 1 || c.count() > 16 {
+		return errors.New("隧道数量必须为 1 至 16")
+	}
 	if !regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9_.:-]*$`).MatchString(c.Host) || !regexp.MustCompile(`^([a-zA-Z0-9_][a-zA-Z0-9_.-]*)?$`).MatchString(c.User) {
 		return errors.New("请检查服务器地址和用户名")
 	}
@@ -83,7 +104,7 @@ func write(path string, data []byte) error {
 }
 func (c Config) addr() string { return "127.0.0.1:" + strconv.Itoa(c.Port) }
 func (c Config) args() []string {
-	a := []string{"-NT", "-a", "-x", "-D", c.addr(), "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ExitOnForwardFailure=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=3", "-o", "ControlMaster=no", "-o", "ControlPath=none", "-o", "ForkAfterAuthentication=no"}
+	a := []string{"-NT", "-a", "-x", "-D", c.addr(), "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ExitOnForwardFailure=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-o", "ControlMaster=no", "-o", "ControlPath=none", "-o", "ForkAfterAuthentication=no"}
 	if c.User != "" {
 		a = append(a, "-l", c.User)
 	}
@@ -116,6 +137,8 @@ const (
 	info = iota
 	ipLine
 	endpoint
+	poolStatus
+	monitor
 	start
 	stop
 	refresh
@@ -124,23 +147,46 @@ const (
 	quit
 )
 
-var titles = []string{"FoxTunnel", "出口 IP   —", "SOCKS5", "开启代理", "关闭代理", "刷新出口 IP", "用 Firefox 查看实际出口", "连接与 Firefox 设置…", "退出并关闭代理"}
+var titles = []string{"FoxTunnel", "出口 IP   —", "SOCKS5", "隧道", "实时网速与负载", "开启代理", "关闭代理", "刷新出口 IP", "用 Firefox 查看实际出口", "连接与 Firefox 设置…", "退出并关闭代理"}
 
 type View struct {
 	Status, IP, Addr string
 	Color            int
 	Active, Ready    bool
+	Online, Total    int
+	Rate             string
 }
 
 var mu sync.Mutex
 var view = View{Status: "已关闭", IP: "—"}
-var child *exec.Cmd
-var cancel context.CancelFunc
-var ctx context.Context
-var done chan struct{}
+var current *pool
 var reason string
 
-func snapshot() View { mu.Lock(); defer mu.Unlock(); return view }
+func snapshot() View {
+	mu.Lock()
+	defer mu.Unlock()
+	v := view
+	if current != nil {
+		v.Online = current.online()
+		var rx, tx float64
+		for _, w := range current.workers {
+			if w.ready && w.stats != nil {
+				rx += w.stats.rx
+				tx += w.stats.tx
+			}
+			if v.Online == 0 && (w.retries > 0 || !w.retryAt.IsZero()) {
+				v.Status = "等待重连"
+				v.IP = "—"
+				v.Ready = false
+			}
+		}
+		v.Rate = fmt.Sprintf("↓ %s   ↑ %s", rate(rx), rate(tx))
+		if v.Online < v.Total {
+			v.Color = 1
+		}
+	}
+	return v
+}
 func (v View) label(i int) (string, bool) {
 	switch i {
 	case info:
@@ -149,6 +195,14 @@ func (v View) label(i int) (string, bool) {
 		return "出口 IP   " + v.IP, false
 	case endpoint:
 		return "SOCKS5   " + v.Addr, false
+	case monitor:
+		if v.Rate != "" {
+			return v.Rate + "   ·   详情", true
+		}
+		return titles[i], true
+	case poolStatus:
+		c := Config{Tunnels: v.Total}
+		return fmt.Sprintf("%s模式  ·  隧道 %d/%d", c.mode(), v.Online, c.count()), true
 	case start:
 		return titles[i], !v.Active
 	case stop:
@@ -162,7 +216,7 @@ func fail(msg string) { reason = msg; view.Status = "连接失败 · 查看设�
 func connect() {
 	mu.Lock()
 	defer mu.Unlock()
-	if child != nil {
+	if current != nil {
 		return
 	}
 	c, e := load()
@@ -179,73 +233,33 @@ func connect() {
 		fail("本机端口已占用")
 		return
 	}
-	l.Close()
-	cmd := exec.Command(tool("ssh"), c.args()...)
-	hide(cmd)
-	var stderr strings.Builder
-	cmd.Stderr = &stderr
-	if e = cmd.Start(); e != nil {
-		fail(e.Error())
-		return
+	ctx, cancel := context.WithCancel(context.Background())
+	p := &pool{cfg: c, listener: l, ctx: ctx, cancel: cancel, done: make(chan struct{}), available: make(chan struct{})}
+	for range c.count() {
+		p.workers = append(p.workers, &worker{})
 	}
-	child = cmd
+	current = p
 	reason = ""
-	ctx, cancel = context.WithCancel(context.Background())
-	done = make(chan struct{})
-	view = View{Status: "连接中", Addr: c.addr(), IP: "—", Active: true, Color: 1}
-	go func() {
-		cmd.Wait()
-		mu.Lock()
-		defer mu.Unlock()
-		manual := ctx.Err() != nil
-		cancel()
-		child = nil
-		close(done)
-		view = View{Status: "已关闭", Addr: c.addr(), IP: "—"}
-		if !manual {
-			fail("SSH 已断开。" + strings.TrimSpace(stderr.String()))
-			view.Status = "SSH 已断开 · 查看设置"
-		}
-	}()
-	go func() {
-		for i := 0; i < 100; i++ {
-			time.Sleep(250 * time.Millisecond)
-			mu.Lock()
-			if child != cmd {
-				mu.Unlock()
-				return
-			}
-			mu.Unlock()
-			conn, err := net.DialTimeout("tcp4", c.addr(), 200*time.Millisecond)
-			if err == nil {
-				conn.Close()
-				check(cmd, c)
-				return
-			}
-		}
-		mu.Lock()
-		if child == cmd {
-			cmd.Process.Kill()
-		}
-		mu.Unlock()
-	}()
+	view = View{Status: "连接中", Addr: c.addr(), IP: "—", Active: true, Color: 1, Total: c.count()}
+	go p.run()
 }
-func check(cmd *exec.Cmd, c Config) {
+func check(p *pool) {
 	mu.Lock()
-	if cmd == nil || child != cmd || view.Status == "检测中" {
+	if p == nil || current != p || p.checking || p.ctx.Err() != nil || p.online() == 0 {
 		mu.Unlock()
 		return
 	}
+	p.checking = true
 	view.Status = "检测中"
 	view.IP = "—"
 	view.Color = 1
 	view.Ready = false
-	current := ctx
 	mu.Unlock()
-	result, problem := probe(current, c)
+	result, problem := probe(p.ctx, p.cfg)
 	mu.Lock()
 	defer mu.Unlock()
-	if child != cmd || current.Err() != nil {
+	p.checking = false
+	if current != p || p.ctx.Err() != nil {
 		return
 	}
 	view.Ready = true
@@ -254,7 +268,7 @@ func check(cmd *exec.Cmd, c Config) {
 		return
 	}
 	view.IP = result + "   " + time.Now().Format("15:04:05")
-	if c.Expected != "" && result != c.Expected {
+	if p.cfg.Expected != "" && result != p.cfg.Expected {
 		view.Status = "出口不符"
 		return
 	}
@@ -263,15 +277,14 @@ func check(cmd *exec.Cmd, c Config) {
 }
 func disconnect() {
 	mu.Lock()
-	if child == nil {
+	p := current
+	if p == nil {
 		mu.Unlock()
 		return
 	}
-	cancel()
-	child.Process.Kill()
-	wait := done
+	p.cancel()
 	mu.Unlock()
-	<-wait
+	<-p.done
 }
 func action(i int) {
 	switch i {
@@ -285,15 +298,16 @@ func action(i int) {
 		disconnect()
 	case refresh:
 		mu.Lock()
-		cmd := child
+		p := current
 		mu.Unlock()
-		c, _ := load()
-		check(cmd, c)
+		check(p)
 	case browser:
 		if err := openURL("https://checkip.amazonaws.com/", true); err != nil {
 			alert("无法打开 Firefox，请检查是否已安装。")
 		}
-	case settings:
+	case monitor:
+		openMonitor()
+	case settings, poolStatus:
 		openSettings()
 	case quit:
 		disconnect()
@@ -322,6 +336,7 @@ func main() {
 	}()
 	c, e := load()
 	view.Addr = c.addr()
+	view.Total = c.count()
 	if e != nil || c.Host == "" {
 		view.Status = "请配置连接"
 		go openSettings()
