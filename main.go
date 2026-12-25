@@ -18,6 +18,7 @@ import (
 
 type Config struct {
 	Host, User, Key, Expected string
+	CC                        string `json:"CC,omitempty"`
 	SSHPort, Port, Tunnels    int
 }
 
@@ -66,6 +67,9 @@ func (c Config) mode() string {
 	return "自定义"
 }
 func (c Config) validate() error {
+	if ccIndex(c.CC) < 0 {
+		return errors.New("未知拥塞控制模式")
+	}
 	if c.count() < 1 || c.count() > 16 {
 		return errors.New("隧道数量必须为 1 至 16")
 	}
@@ -104,7 +108,10 @@ func write(path string, data []byte) error {
 }
 func (c Config) addr() string { return "127.0.0.1:" + strconv.Itoa(c.Port) }
 func (c Config) args() []string {
-	a := []string{"-NT", "-a", "-x", "-D", c.addr(), "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ExitOnForwardFailure=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-o", "ControlMaster=no", "-o", "ControlPath=none", "-o", "ForkAfterAuthentication=no"}
+	return c.sshArgs([]string{"-NT", "-a", "-x", "-D", c.addr()})
+}
+func (c Config) sshArgs(prefix []string) []string {
+	a := append(prefix, "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ExitOnForwardFailure=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-o", "ControlMaster=no", "-o", "ControlPath=none", "-o", "ForkAfterAuthentication=no")
 	if c.User != "" {
 		a = append(a, "-l", c.User)
 	}
@@ -139,6 +146,9 @@ const (
 	endpoint
 	poolStatus
 	monitor
+	ccDefault
+	ccCubic
+	ccBBR
 	start
 	stop
 	refresh
@@ -147,14 +157,15 @@ const (
 	quit
 )
 
-var titles = []string{"FoxTunnel", "出口 IP   —", "SOCKS5", "隧道", "实时网速与负载", "开启代理", "关闭代理", "刷新出口 IP", "用 Firefox 查看实际出口", "连接与 Firefox 设置…", "退出并关闭代理"}
+var titles = []string{"FoxTunnel", "出口 IP   —", "SOCKS5", "隧道", "实时网速与负载", "跟随服务器默认配置", "CUBIC", "BBR", "开启代理", "关闭代理", "刷新出口 IP", "用 Firefox 查看实际出口", "连接与 Firefox 设置…", "退出并关闭代理"}
 
 type View struct {
-	Status, IP, Addr string
-	Color            int
-	Active, Ready    bool
-	Online, Total    int
-	Rate             string
+	Status, IP, Addr, CC string
+	RestoreWarning       bool
+	Color                int
+	Active, Ready        bool
+	Online, Total        int
+	Rate                 string
 }
 
 var mu sync.Mutex
@@ -189,6 +200,13 @@ func snapshot() View {
 }
 func (v View) label(i int) (string, bool) {
 	switch i {
+	case ccDefault, ccCubic, ccBBR:
+		n := i - ccDefault
+		prefix := "    "
+		if ccIndex(v.CC) == n {
+			prefix = "✓ "
+		}
+		return prefix + "拥塞控制 · " + ccLabels[n], ccIndex(v.CC) != n
 	case info:
 		return "FoxTunnel  ·  " + v.Status, false
 	case ipLine:
@@ -240,7 +258,7 @@ func connect() {
 	}
 	current = p
 	reason = ""
-	view = View{Status: "连接中", Addr: c.addr(), IP: "—", Active: true, Color: 1, Total: c.count()}
+	view = View{CC: c.CC, Status: "连接中", Addr: c.addr(), IP: "—", Active: true, Color: 1, Total: c.count()}
 	go p.run()
 }
 func check(p *pool) {
@@ -287,6 +305,16 @@ func disconnect() {
 	<-p.done
 }
 func action(i int) {
+	if i >= ccDefault && i <= ccBBR {
+		if err := changeCC(ccModes[i-ccDefault]); err != nil {
+			alert(err.Error())
+		}
+		return
+	}
+	if i == start || i == stop || i == quit {
+		actions.Lock()
+		defer actions.Unlock()
+	}
 	switch i {
 	case start:
 		if c, e := load(); e != nil || c.Host == "" {
@@ -310,7 +338,7 @@ func action(i int) {
 	case settings, poolStatus:
 		openSettings()
 	case quit:
-		disconnect()
+		stopForExit()
 		os.Exit(0)
 	}
 }
@@ -337,6 +365,7 @@ func main() {
 	c, e := load()
 	view.Addr = c.addr()
 	view.Total = c.count()
+	view.CC = c.CC
 	if e != nil || c.Host == "" {
 		view.Status = "请配置连接"
 		go openSettings()

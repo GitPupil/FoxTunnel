@@ -1,5 +1,10 @@
 # FoxTunnel · Changelog
 
+## v2.3.0-rc.1 · 拥塞控制候选版 / Congestion control release candidate
+
+- 在托盘和设置页选择跟随服务器、CUBIC 或 BBR。指定算法会校验每条隧道，建连后恢复服务器默认值。
+- Switch between server default, CUBIC and BBR. Explicit modes verify each tunnel and restore the server default after setup.
+
 ## v2.2.0-rc.1 · 多隧道候选版 / Multi-tunnel release candidate
 
 - 保留单一 SOCKS5 入口，按近期速度、建连耗时和连接负载将新连接分配给 1～16 条独立 SSH 隧道。支持断线重连和实时监控。旧配置默认使用 1 条。

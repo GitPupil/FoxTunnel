@@ -41,7 +41,8 @@ p{margin:14px 0 0}
 <label class="wide">私钥文件路径<input name="key" value="{{.Key}}" placeholder="~/.ssh/id_ed25519　留空使用 SSH 配置"></label>
 <label>预期出口 IP（可选）<input name="expected" value="{{.Expected}}" placeholder="填写后会核对出口是否一致"></label>
 <label>负载均衡模式<select name="tunnels">{{range options}}<option value="{{.}}" {{if eq . (count $.Config)}}selected{{end}}>{{mode .}} · {{.}} 条隧道</option>{{end}}</select></label>
-{{end}}</section><p>更换模式前先关闭代理。新连接按速度、建连耗时和负载分配。点击托盘网速行查看实时监控。</p><p>请先在本机验证 SSH 服务器指纹并配置免密登录。这里只填文件路径，请勿粘贴私钥内容。</p></article>
+<label class="wide">服务器拥塞控制<select name="cc"><option value="" {{if eq .CC ""}}selected{{end}}>跟随服务器默认配置</option><option value="cubic" {{if eq .CC "cubic"}}selected{{end}}>CUBIC</option><option value="bbr" {{if eq .CC "bbr"}}selected{{end}}>BBR</option></select></label>
+{{end}}</section><p>跟随默认配置不会修改服务器。指定算法需要 Linux、Python 3、ss 和相应权限。建连时短暂改变服务器默认算法，也会影响同期其他新连接。托盘可在线切换，重建隧道期间 Firefox 自动模式可能直连。</p><p>在此更换模式前先关闭代理。新连接按速度、建连耗时和负载分配。点击托盘网速行查看实时监控。</p><p>请先在本机验证 SSH 服务器指纹并配置免密登录。这里只填文件路径，请勿粘贴私钥内容。</p></article>
 <article><h2><span>02</span>Firefox 自动切换</h2><section>
 <label>浏览器配置<select name="profile">{{range $i,$p:=.Profiles}}<option value="{{$i}}">{{$p.Name}}{{if $p.Managed}} · 已启用{{end}}</option>{{else}}<option value="">未发现配置，请先运行 Firefox</option>{{end}}</select></label>
 <label>保存时执行<select name="mode"><option value="">保持现状</option><option value="auto">开启自动切换</option><option value="manual">改为手动代理</option></select></label></section>

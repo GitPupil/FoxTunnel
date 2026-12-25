@@ -77,15 +77,17 @@ func runTray() {
 		tray.SetIcon(icon(0))
 		items := make([]*tray.MenuItem, len(titles))
 		for i, t := range titles {
-			if i == start || i == settings || i == quit {
+			if i == ccDefault || i == start || i == settings || i == quit {
 				tray.AddSeparator()
 			}
 			items[i] = tray.AddMenuItem(t, "")
 			items[i].Click(func() {
 				go func() {
 					if i == quit {
-						disconnect()
+						actions.Lock()
+						stopForExit()
 						tray.Quit()
+						actions.Unlock()
 						return
 					}
 					action(i)

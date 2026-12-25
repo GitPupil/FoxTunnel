@@ -71,7 +71,7 @@ func runTray() {
 	menu := cls("NSMenu").Send(sel("new"))
 	menu.Send(sel("setAutoenablesItems:"), false)
 	for i, title := range titles {
-		if i == start || i == settings || i == quit {
+		if i == ccDefault || i == start || i == settings || i == quit {
 			menu.Send(sel("addItem:"), cls("NSMenuItem").Send(sel("separatorItem")))
 		}
 		item := menu.Send(sel("addItemWithTitle:action:keyEquivalent:"), str(title), sel("chooseItem:"), str(""))

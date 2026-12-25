@@ -39,7 +39,7 @@ for i,(arch,cpu) in enumerate([('amd64',0x01000007),('arm64',0x0100000c)]):
     (out/('mac-'+arch)).unlink()
 info=dict(CFBundleExecutable='FoxTunnel',CFBundleIdentifier='local.foxtunnel.desktop',
           CFBundleName='FoxTunnel',CFBundleDisplayName='FoxTunnel',CFBundlePackageType='APPL',
-          CFBundleShortVersionString='2.2.0',CFBundleVersion='2201',CFBundleInfoDictionaryVersion='6.0',
+          CFBundleShortVersionString='2.3.0',CFBundleVersion='2301',CFBundleInfoDictionaryVersion='6.0',
           LSUIElement=True,LSMinimumSystemVersion='13.0',NSHighResolutionCapable=True)
 with zipfile.ZipFile(out/'FoxTunnel-macOS-Universal.zip','w') as z:
     entry(z,'FoxTunnel.app/Contents/Info.plist',plistlib.dumps(info))

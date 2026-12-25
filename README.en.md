@@ -15,7 +15,7 @@ FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser ext
 | Windows x64 | `FoxTunnel-Windows-x64.zip` | Built and tested on Windows |
 | macOS 13+, Intel and Apple Silicon | `FoxTunnel-macOS-Universal.zip` | Cross-compiled, pending testing on a Mac |
 
-**v2.2.0-rc.1** is a release candidate with multi-tunnel support. Neither package carries a publisher signature. The Mac app has not been notarized by Apple. OS policy may prevent launch. Obtain packages from a trusted source and compare their SHA-256 hashes with `FoxTunnel-SHA256SUMS.txt`.
+**v2.3.0-rc.1** is a release candidate with server congestion control switching. Neither package carries a publisher signature. The Mac app has not been notarized by Apple. OS policy may prevent launch. Obtain packages from a trusted source and compare their SHA-256 hashes with `FoxTunnel-SHA256SUMS.txt`.
 
 ## Set up Firefox
 
@@ -37,6 +37,14 @@ Disconnect, click the mode row or **连接与 Firefox 设置**, and choose **负
 One SOCKS5 endpoint distributes new TCP connections among independent SSH processes on temporary loopback ports. New connections are assigned using observed throughput, SOCKS5 setup latency and active load. Stale samples return to neutral weights. Ties rotate. One connection stays on one tunnel. Start with four if your server allows multiple sessions.
 
 The tray displays available/desired tunnels. Remaining tunnels accept new connections after a failure. Refresh affected pages. Temporary failures retry after 2 seconds with exponential backoff capped at 60 seconds. Authentication and host key failures require attention. Manual stop or quit cancels retries. If all tunnels fail, Firefox automatic mode may connect directly. Each exit check samples one tunnel.
+
+### Server congestion control
+
+The tray offers server default (the initial setting), CUBIC and BBR. The choice is saved locally. Switching while connected rebuilds the tunnels and may allow direct fallback in Firefox. Switching while stopped does not start the proxy. Server default runs no remote commands.
+
+Explicit modes require an authorized Linux host with Python 3, ss and privileges to change the runtime TCP default and manage kernel modules as needed. One additional SSH connection coordinates the change. Other new TCP connections may inherit the temporary default during setup or reconnect. Each tunnel verifies the algorithm before use. The helper restores the default after each batch, limits each change window to 35 seconds and attempts to unload only modules it loaded when you stop. No persistent configuration is written. A busy module is never forcibly removed.
+
+Only one managed session may run per server. Workers reconnect independently. If the management channel fails, check the server default before restarting the proxy. The remote helper attempts cleanup on EOF or timeout. A forced kill on the server can prevent cleanup.
 
 ### Live monitor
 

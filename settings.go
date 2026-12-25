@@ -138,6 +138,8 @@ func setFirefox(p string, port int, auto bool) error {
 	return write(path, []byte(prefs(p, true)))
 }
 func save(r *http.Request, ps []Profile) (string, error) {
+	actions.Lock()
+	defer actions.Unlock()
 	mu.Lock()
 	defer mu.Unlock()
 	val := func(k string) string { return strings.TrimSpace(r.PostFormValue(k)) }
@@ -156,7 +158,7 @@ func save(r *http.Request, ps []Profile) (string, error) {
 	if err != nil || count < 1 || count > 16 {
 		return "", errors.New("请选择 1 至 16 条隧道")
 	}
-	c := Config{Host: val("host"), User: val("user"), Key: val("key"), Expected: val("expected"), SSHPort: sshPort, Port: port, Tunnels: count}
+	c := Config{CC: val("cc"), Host: val("host"), User: val("user"), Key: val("key"), Expected: val("expected"), SSHPort: sshPort, Port: port, Tunnels: count}
 	if e = c.validate(); e != nil {
 		return "", e
 	}
@@ -190,7 +192,7 @@ func save(r *http.Request, ps []Profile) (string, error) {
 		return "", e
 	}
 	if current == nil {
-		view = View{Status: "已关闭", Addr: c.addr(), IP: "—", Total: c.count()}
+		view = View{CC: c.CC, Status: "已关闭", Addr: c.addr(), IP: "—", Total: c.count()}
 		reason = ""
 	}
 	return note, nil

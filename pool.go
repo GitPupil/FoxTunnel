@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"fmt"
 	"io"
@@ -15,6 +16,7 @@ import (
 // mu protects the current session, worker counters and tray state. No SSH or
 // network I/O runs under mu except binding the public loopback listener.
 type pool struct {
+	cc        congestion
 	cfg       Config
 	listener  net.Listener
 	ctx       context.Context
@@ -177,7 +179,35 @@ func (p *pool) runWorker(w *worker, slots chan struct{}) error {
 	cfg := p.cfg
 	cfg.Port = local.Addr().(*net.TCPAddr).Port
 	local.Close()
-	cmd := exec.CommandContext(p.ctx, tool("ssh"), cfg.args()...)
+	args := cfg.args()
+	var verified chan bool
+	finish := func() error { return nil }
+	if cfg.CC != "" {
+		if err := p.cc.begin(p.ctx, cfg); err != nil {
+			p.cancel()
+			return err
+		}
+		finish = sync.OnceValue(p.cc.end)
+		defer func() {
+			if finish() != nil {
+				p.cancel()
+			}
+		}()
+		args = cfg.remoteArgs(verifyScript, true)
+		verified = make(chan bool, 1)
+	}
+	cmd := exec.CommandContext(p.ctx, tool("ssh"), args...)
+	if verified != nil {
+		if _, err := cmd.StdinPipe(); err != nil {
+			return err
+		}
+		out, err := cmd.StdoutPipe()
+		if err != nil {
+			return err
+		}
+		notify := verified
+		go func() { s := bufio.NewScanner(out); notify <- s.Scan() && s.Text() == "VERIFIED" }()
+	}
 	hide(cmd)
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
@@ -202,14 +232,26 @@ func (p *pool) runWorker(w *worker, slots chan struct{}) error {
 			cmd.Process.Kill()
 			<-exited
 			return fmt.Errorf("SSH 启动超时。%s", strings.TrimSpace(stderr.String()))
+		case ok := <-verified:
+			if !ok {
+				cmd.Process.Kill()
+				<-exited
+				return fmt.Errorf("无法核实隧道算法，请检查远端 ss 和 SSH 权限。%s", strings.TrimSpace(stderr.String()))
+			}
+			verified = nil
 		case <-ticker.C:
-			if !socksReady(p.ctx, cfg.addr()) {
+			if verified != nil || !socksReady(p.ctx, cfg.addr()) {
 				continue
 			}
 			select {
 			case <-exited:
 				return fmt.Errorf("SSH 已退出。%s", strings.TrimSpace(stderr.String()))
 			default:
+			}
+			if err := finish(); err != nil {
+				p.cancel()
+				<-exited
+				return err
 			}
 			mu.Lock()
 			first := p.online() == 0
@@ -244,6 +286,9 @@ func (p *pool) runWorker(w *worker, slots chan struct{}) error {
 }
 
 func (p *pool) run() {
+	if p.cfg.CC != "" {
+		go p.cc.heartbeat(p.ctx, p.cancel)
+	}
 	accepted := make(chan struct{})
 	go func() { defer close(accepted); p.serve() }()
 	var wg sync.WaitGroup
@@ -266,13 +311,19 @@ func (p *pool) run() {
 	<-accepted
 	<-workersDone
 	p.clients.Wait()
+	ccErr := p.cc.close()
 	mu.Lock()
 	defer mu.Unlock()
 	current = nil
-	view = View{Status: "已关闭", Addr: p.cfg.addr(), IP: "—", Total: p.cfg.count()}
+	view = View{CC: p.cfg.CC, Status: "已关闭", Addr: p.cfg.addr(), IP: "—", Total: p.cfg.count()}
 	if unexpected {
 		fail(reason)
 		view.Status = "SSH 已断开 · 查看设置"
+	}
+	if ccErr != nil {
+		fail(ccErr.Error())
+		view.Status = "拥塞控制异常 · 查看设置"
+		view.RestoreWarning = true
 	}
 	close(p.done)
 }
