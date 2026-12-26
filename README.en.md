@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · [Security and privacy](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
-FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser extension or system proxy change is required. It starts manually and stays disconnected on normal launch. The current interface is in Simplified Chinese. The menu translations below match the app.
+FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser extension or system proxy change is required. It starts manually and stays disconnected on normal launch. FoxTunnel supports English and Simplified Chinese.
 
 > **Disclaimer and acceptable use** · Use FoxTunnel only for lawful, authorized purposes such as research, education, network testing and remote work. Follow applicable laws and service terms. Do not unlawfully bypass access controls, access systems without permission or violate the rights of others.
 >
@@ -12,16 +12,20 @@ FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser ext
 
 > **Automatic mode allows direct connections.** When the proxy stops or SSH fails, Firefox may use the local network and reveal your normal public IP. An unexpected exit IP triggers a warning only. Avoid automatic mode if direct connections must be blocked.
 
-## v2.3.0-rc.2 · Release candidate
+## Interface language
 
-This release candidate includes the bilingual disclaimer in the settings page and both archives. Verify the archives using the accompanying [FoxTunnel-SHA256SUMS.txt](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.2/FoxTunnel-SHA256SUMS.txt) for this build.
+Choose **System default**, **简体中文** or **English** from the tray, macOS menu bar, settings page or live monitor. The default follows your system UI language, using Simplified Chinese for Chinese locales and English otherwise. The app checks for system changes every 30 seconds. Manual choices apply immediately.
 
-[Release notes](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.3.0-rc.2) · Sign in with a GitHub account that has access to this private repository to download the files.
+FoxTunnel saves the choice in `language.txt` next to the connection file. No form submission or restart is needed. Open pages sync while their sessions are valid, preserving unsaved inputs. The disclaimer remains bilingual.
+
+## v2.4.0-rc.1 · Release candidate
+
+Each platform package includes both English and Simplified Chinese. Verify the archive using the accompanying `FoxTunnel-SHA256SUMS.txt` for this build.
 
 | Platform | Archive | Verification |
 | --- | --- | --- |
-| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.2/FoxTunnel-Windows-x64.zip) | Tested on Windows |
-| macOS 13+, Intel and Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.2/FoxTunnel-macOS-Universal.zip) | Cross-compiled, pending Mac hardware testing |
+| Windows x64 | `FoxTunnel-Windows-x64.zip` | Tested on Windows |
+| macOS 13+, Intel and Apple Silicon | `FoxTunnel-macOS-Universal.zip` | Cross-compiled, pending Mac hardware testing |
 
 Neither app carries a publisher signature. The Mac app has not been notarized by Apple. Before extracting, run the command for your platform in the download folder and compare the result with the matching entry in the checksum file.
 
@@ -30,24 +34,24 @@ Neither app carries a publisher signature. The Mac app has not been notarized by
 
 ### Upgrading from v2.1
 
-Quit the old app first. FoxTunnel keeps your connection settings. Leave **跟随服务器默认配置** (server default) selected for ordinary SSH accounts. For multiple concurrent connections, try four tunnels and click the speed row to see how traffic is distributed. Select BBR or CUBIC only on a Linux server you administer.
+Quit the old app first. FoxTunnel keeps your connection settings. Leave **Server default** selected for ordinary SSH accounts. For multiple concurrent connections, try four tunnels and click the speed row to see how traffic is distributed. Select BBR or CUBIC only on a Linux server you administer.
 
 ## Set up Firefox
 
 1. Use an authorized SSH server that permits dynamic forwarding. Install OpenSSH, curl and Firefox. Start Firefox once to create a profile.
 2. Test SSH with your own details, for example `ssh tunnel@ssh.example.com`. Verify the server fingerprint independently. Use a dedicated unprivileged account and a key or SSH agent that can authenticate noninteractively.
-3. Extract and run `FoxTunnel.exe` on Windows. On Mac, move `FoxTunnel.app` to Applications and launch it. The local settings page opens on first use. To reopen it, select **连接与 Firefox 设置**.
+3. Extract and run `FoxTunnel.exe` on Windows. On Mac, move `FoxTunnel.app` to Applications and launch it. The local settings page opens on first use. To reopen it, select **Connection and Firefox settings**.
 4. Enter a hostname or SSH alias. Leave username, SSH port and key path blank to use your SSH defaults. Enter a key path only, never the private key contents. The local SOCKS5 port defaults to `1080`.
-5. Choose the intended Firefox profile. Under **保存时执行**, select **开启自动切换** (enable automatic switching), then **保存设置** (save). Fully quit and reopen Firefox once. The default **保持现状** leaves browser settings unchanged.
-6. Select **开启代理** (connect). Use **用 Firefox 查看实际出口** to check the browser exit IP. Select **关闭代理** (disconnect) and reload the same page to check the direct route. Existing connections may need to be reopened.
+5. Choose the intended Firefox profile. Under **Action on save**, select **Enable automatic switching**, then **Save settings**. Fully quit and reopen Firefox once. The default **Keep current settings** leaves browser settings unchanged.
+6. Select **Start proxy** (connect). Use **Check exit IP in Firefox** to check the browser exit IP. Select **Stop proxy** (disconnect) and reload the same page to check the direct route. Existing connections may need to be reopened.
 
-![FoxTunnel settings page with example data](docs/images/settings.png)
+![FoxTunnel settings page with example data](docs/images/settings-en.png)
 
 The example hostname and IP are placeholders. The local settings page expires after ten minutes.
 
 ## Load balancing
 
-Disconnect, click the mode row or **连接与 Firefox 设置**, and choose **负载均衡模式**. Select standard (1), balanced (4), high speed (8) or a custom count (1–16). Save and reconnect. Existing configurations use one tunnel by default. No browser restart is needed when only the count changes.
+Disconnect, click the mode row or **Connection and Firefox settings**, and choose **Load balancing**. Select standard (1), balanced (4), high speed (8) or a custom count (1–16). Save and reconnect. Existing configurations use one tunnel by default. No browser restart is needed when only the count changes.
 
 One SOCKS5 endpoint distributes new TCP connections among independent SSH processes on temporary loopback ports. New connections are assigned using observed throughput, SOCKS5 setup latency and active load. Stale samples return to neutral weights. Ties rotate. One connection stays on one tunnel. Start with four if your server allows multiple sessions.
 
@@ -69,13 +73,13 @@ Click the download/upload rate row to open a loopback-only dashboard. Every seco
 
 | Menu | Action |
 | --- | --- |
-| 开启代理 / 关闭代理 | Start or stop the SSH tunnel managed by FoxTunnel |
-| 拥塞控制 | Choose server default, CUBIC or BBR. Switching rebuilds active tunnels. |
+| Start proxy / Stop proxy | Start or stop the SSH tunnel managed by FoxTunnel |
+| Congestion control | Choose server default, CUBIC or BBR. Switching rebuilds active tunnels. |
 | ↓ / ↑ | Check per-tunnel throughput, active connections and retries |
-| 刷新出口 IP | Check the proxy exit IP through SOCKS5 |
-| 用 Firefox 查看实际出口 | Check a new request in Firefox |
-| 连接与 Firefox 设置 | View errors and settings. Disconnect before changing the connection |
-| 退出并关闭代理 | Stop the tunnel and quit |
+| Refresh exit IP | Check the proxy exit IP through SOCKS5 |
+| Check exit IP in Firefox | Check a new request in Firefox |
+| Connection and Firefox settings | View errors and settings. Disconnect before changing the connection |
+| Stop proxy and quit | Stop the tunnel and quit |
 
 Green means the exit check passed. Orange indicates a pending check or a problem. Gray means disconnected. Check your SSH login and port availability if startup fails. Loopback port `47183` is reserved for single-instance detection. In manual proxy mode, stopping SSH can leave Firefox offline.
 

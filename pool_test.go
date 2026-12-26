@@ -102,11 +102,16 @@ func TestForward(t *testing.T) {
 	}
 	defer b.Close()
 	b.SetDeadline(time.Now().Add(4 * time.Second))
+	isolatedLanguage(t)
 	c.Write([]byte("hello"))
 	c.(*net.TCPConn).CloseWrite()
 	body, err := io.ReadAll(b)
 	if err != nil || string(body) != "hello" {
 		t.Fatal("upstream", err)
+	}
+	action(langEnglish)
+	if label, _ := snapshot().label(start); label != "Start proxy" {
+		t.Fatal(label)
 	}
 	b.Write([]byte("world"))
 	b.Close()

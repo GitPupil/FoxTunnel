@@ -154,12 +154,16 @@ const (
 	refresh
 	browser
 	settings
+	langAuto
+	langChinese
+	langEnglish
 	quit
 )
 
-var titles = []string{"FoxTunnel", "出口 IP   —", "SOCKS5", "隧道", "实时网速与负载", "跟随服务器默认配置", "CUBIC", "BBR", "开启代理", "关闭代理", "刷新出口 IP", "用 Firefox 查看实际出口", "连接与 Firefox 设置…", "退出并关闭代理"}
+var titles = []string{"FoxTunnel", "出口 IP   —", "SOCKS5", "隧道", "实时网速与负载", "跟随服务器默认配置", "CUBIC", "BBR", "开启代理", "关闭代理", "刷新出口 IP", "用 Firefox 查看实际出口", "连接与 Firefox 设置…", "跟随系统", "简体中文", "English", "退出并关闭代理"}
 
 type View struct {
+	Language             Language
 	Status, IP, Addr, CC string
 	RestoreWarning       bool
 	Color                int
@@ -177,6 +181,7 @@ func snapshot() View {
 	mu.Lock()
 	defer mu.Unlock()
 	v := view
+	v.Language = currentLanguage()
 	if current != nil {
 		v.Online = current.online()
 		var rx, tx float64
@@ -199,36 +204,47 @@ func snapshot() View {
 	return v
 }
 func (v View) label(i int) (string, bool) {
+	tr := v.Language.text
 	switch i {
+	case langAuto, langChinese, langEnglish:
+		selected := v.Language.Mode == languageModes[i-langAuto]
+		prefix := "    "
+		if selected {
+			prefix = "✓ "
+		}
+		return prefix + tr("语言") + " · " + tr(titles[i]), !selected
 	case ccDefault, ccCubic, ccBBR:
 		n := i - ccDefault
 		prefix := "    "
 		if ccIndex(v.CC) == n {
 			prefix = "✓ "
 		}
-		return prefix + "拥塞控制 · " + ccLabels[n], ccIndex(v.CC) != n
+		return prefix + tr("拥塞控制") + " · " + tr(ccLabels[n]), ccIndex(v.CC) != n
 	case info:
-		return "FoxTunnel  ·  " + v.Status, false
+		return "FoxTunnel  ·  " + tr(v.Status), false
 	case ipLine:
-		return "出口 IP   " + v.IP, false
+		return tr("出口 IP") + "   " + v.IP, false
 	case endpoint:
 		return "SOCKS5   " + v.Addr, false
 	case monitor:
 		if v.Rate != "" {
-			return v.Rate + "   ·   详情", true
+			return v.Rate + "   ·   " + tr("详情"), true
 		}
-		return titles[i], true
+		return tr(titles[i]), true
 	case poolStatus:
 		c := Config{Tunnels: v.Total}
+		if v.Language.Code == "en" {
+			return fmt.Sprintf("%s  ·  Tunnels %d/%d", tr(c.mode()), v.Online, c.count()), true
+		}
 		return fmt.Sprintf("%s模式  ·  隧道 %d/%d", c.mode(), v.Online, c.count()), true
 	case start:
-		return titles[i], !v.Active
+		return tr(titles[i]), !v.Active
 	case stop:
-		return titles[i], v.Active
+		return tr(titles[i]), v.Active
 	case refresh:
-		return titles[i], v.Ready
+		return tr(titles[i]), v.Ready
 	}
-	return titles[i], true
+	return tr(titles[i]), true
 }
 func fail(msg string) { reason = msg; view.Status = "连接失败 · 查看设置"; view.Color = 1 }
 func connect() {
@@ -305,6 +321,12 @@ func disconnect() {
 	<-p.done
 }
 func action(i int) {
+	if i >= langAuto && i <= langEnglish {
+		if err := setLanguage(languageModes[i-langAuto]); err != nil {
+			alert(err.Error())
+		}
+		return
+	}
 	if i >= ccDefault && i <= ccBBR {
 		if err := changeCC(ccModes[i-ccDefault]); err != nil {
 			alert(err.Error())
@@ -343,6 +365,7 @@ func action(i int) {
 	}
 }
 func main() {
+	loadLanguage()
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		alert(err.Error())
 		return
@@ -353,6 +376,7 @@ func main() {
 		return
 	}
 	defer lock.Close()
+	go followSystemLanguage()
 	go func() {
 		for {
 			c, e := lock.Accept()

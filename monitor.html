@@ -1,20 +1,21 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FoxTunnel · 隧道监控</title>
+<title data-en="FoxTunnel · Tunnel monitor">FoxTunnel · 隧道监控</title>
 <style>
 *{box-sizing:border-box}body{background:#f3f5f8;color:#17263c;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;margin:0;font-variant-numeric:tabular-nums}main{width:min(970px,95%);margin:36px auto}
-header,section,h1{display:flex;align-items:center;gap:14px}header{justify-content:space-between}h1{font-size:24px;margin:0}svg{width:38px}
+header,section,h1{display:flex;align-items:center;gap:14px}header{justify-content:space-between;flex-wrap:wrap}header small{margin-left:auto}.lang-picker select{border:1px solid #ccd6e1;border-radius:8px;padding:7px 10px;background:#fff;color:#1f3146}h1{font-size:24px;margin:0}svg{width:38px}
 section{margin:22px 0}article,div{background:white;border:1px solid #dae3ec;border-radius:14px;overflow:auto}article{flex:1;padding:16px 20px}
 strong{display:block;font-size:23px;color:#182e47}article:first-child strong,b{color:#087565}p,small,article,th{color:#5a6d83}small,p{font-size:13px}
 table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}td,th{padding:13px 16px;border-bottom:1px solid #e6edf3}th{background:#f8fafc;font-weight:500}tr:last-child td{border:0}
 span{color:#9e580b;font-weight:600}progress{height:7px;width:76px;margin-left:9px;accent-color:#148775}p{margin:14px 4px}
 @media(max-width:760px){section{display:grid;grid-template-columns:1fr 1fr}strong{font-size:18px}header{flex-wrap:wrap}}
 </style>
-<main><header><h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#173149"/><path d="M6 7l10 6h8L34 7l-2 17-12 10L8 24z" fill="#ff8b40"/><path d="M8 18l9 5 3 7 3-7 9-5-2 7-10 9-10-9z" fill="#fff3dc"/><path d="M17 29h6l-3 3z" fill="#173149"/></svg>FoxTunnel　隧道监控</h1><small id="live">每秒刷新 · 仅限本机</small></header>
-<section><article>总下载<strong id="Down">—</strong></article><article>总上传<strong id="Up">—</strong></article><article>在线隧道<strong id="Online">—</strong></article><article>活动连接<strong id="Active">—</strong></article></section>
-<div><table><thead><tr><th>隧道</th><th>状态</th><th>连接数</th><th>下载</th><th>上传</th><th>建连耗时</th><th>重试次数</th></tr></thead><tbody></tbody></table></div>
-<p>条形长度相对于当前最快的隧道。建连耗时为近期 SOCKS5 连接请求的平滑响应时间，含目标站点响应。没有近期样本时显示“—”。</p>
-</main>
+<main><header><h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#173149"/><path d="M6 7l10 6h8L34 7l-2 17-12 10L8 24z" fill="#ff8b40"/><path d="M8 18l9 5 3 7 3-7 9-5-2 7-10 9-10-9z" fill="#fff3dc"/><path d="M17 29h6l-3 3z" fill="#173149"/></svg>FoxTunnel　<span data-en="Tunnel monitor" style="color:inherit">隧道监控</span></h1><small id="live" data-en="Live · Local only">每秒刷新 · 仅限本机</small>{{template "picker"}}</header>
+<section><article><span style="color:inherit;font-weight:inherit" data-en="Total download">总下载</span><strong id="Down">—</strong></article><article><span style="color:inherit;font-weight:inherit" data-en="Total upload">总上传</span><strong id="Up">—</strong></article><article><span style="color:inherit;font-weight:inherit" data-en="Online tunnels">在线隧道</span><strong id="Online">—</strong></article><article><span style="color:inherit;font-weight:inherit" data-en="Active connections">活动连接</span><strong id="Active">—</strong></article></section>
+<div><table><thead><tr><th data-en="Tunnel">隧道</th><th data-en="Status">状态</th><th data-en="Connections">连接数</th><th data-en="Download">下载</th><th data-en="Upload">上传</th><th data-en="Setup time">建连耗时</th><th data-en="Retries">重试次数</th></tr></thead><tbody></tbody></table></div>
+<p data-en="Bars are relative to the fastest current tunnel. Setup time averages recent SOCKS5 response times, including the destination connection. A dash indicates no recent samples.">条形长度相对于当前最快的隧道。建连耗时为近期 SOCKS5 连接请求的平滑响应时间，含目标站点响应。没有近期样本时显示“—”。</p>
+</main>{{template "sync" .}}
 <script nonce="{{.}}">
+const en=()=>document.documentElement.lang==='en'
 const el=id=>document.getElementById(id);
 async function update(){
  try{
@@ -32,9 +33,9 @@ async function update(){
  const bar=down.appendChild(document.createElement('progress'));bar.max=100;bar.value=w.Load
  for(const k of ['Up','Delay','Retries'])tr.insertCell().textContent=w[k]
  }
- el('live').textContent=(data.Total?'每秒刷新':'代理已关闭')+' · '+new Date().toLocaleTimeString()
+ el('live').textContent=(data.Total?(en()?'Live':'每秒刷新'):(en()?'Proxy off':'代理已关闭'))+' · '+new Date().toLocaleTimeString(document.documentElement.lang)
  setTimeout(update,1000)
- }catch{el('live').textContent='监控已停止 · 请从托盘重新打开'}
+ }catch{el('live').textContent=en()?'Monitor stopped · Reopen from the tray':'监控已停止 · 请从托盘重新打开'}
 }
 update()
 </script></html>

@@ -32,7 +32,8 @@ func noticeBlocks() []string {
 
 //go:embed settings.html
 var page string
-var form = template.Must(template.New("settings").Funcs(template.FuncMap{
+var languageFuncs = template.FuncMap{"language": currentLanguage, "english": english}
+var form = template.Must(template.New("settings").Funcs(languageFuncs).Funcs(template.FuncMap{
 	"noticeBlocks": noticeBlocks,
 	"starts":       strings.HasPrefix,
 	"strip":        strings.TrimPrefix,
@@ -40,7 +41,7 @@ var form = template.Must(template.New("settings").Funcs(template.FuncMap{
 	"options":      func() []int { return []int{1, 4, 8, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16} },
 	"mode":         func(n int) string { return Config{Tunnels: n}.mode() },
 	"count":        func(c Config) int { return c.count() },
-}).Parse(page))
+}).Parse(page + languageTemplate))
 
 type Profile struct {
 	Name, Path string
@@ -228,6 +229,10 @@ func openLocalPage(monitorOnly bool) {
 	}
 	server := &http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, MaxHeaderBytes: 16384}
 	server.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Host == host && r.URL.Path == path+"/language" {
+			serveLanguage(w, r, origin)
+			return
+		}
 		if monitorOnly && r.Host == host && r.Method == "GET" {
 			w.Header().Set("Cache-Control", "no-store")
 			w.Header().Set("Referrer-Policy", "no-referrer")
@@ -253,7 +258,8 @@ func openLocalPage(monitorOnly bool) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Referrer-Policy", "same-origin")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+		nonce := rand.Text()
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; connect-src 'self'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
 		note := ""
 		if r.Method == "POST" {
 			if r.Header.Get("Origin") != origin {
@@ -278,7 +284,7 @@ func openLocalPage(monitorOnly bool) {
 		c, _ := load()
 		msg := reason
 		mu.Unlock()
-		form.Execute(w, map[string]any{"Config": c, "Profiles": ps, "Note": note, "Error": msg})
+		form.Execute(w, map[string]any{"Nonce": nonce, "Config": c, "Profiles": ps, "Note": note, "Error": msg})
 	})
 	lifetime := 10 * time.Minute
 	if monitorOnly {

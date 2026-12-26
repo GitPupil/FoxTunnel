@@ -1,5 +1,10 @@
 # FoxTunnel · Changelog
 
+## v2.4.0-rc.1 · 双语界面候选版 / Bilingual interface release candidate
+
+- 界面语言可跟随系统或手动选择简体中文、英文。切换时保留连接和未保存的表单内容。
+- Switch between Simplified Chinese, English and the system default without restarting or discarding form edits.
+
 ## v2.3.0-rc.2 · 双语免责声明 / Bilingual disclaimer
 
 - 在中英文说明、设置页及两个平台的压缩包中加入双语免责声明，保留 MIT 许可证。

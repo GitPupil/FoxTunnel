@@ -15,7 +15,7 @@ def entry(z,path,b,mode=0o644):
     info.external_attr=(0o100000|mode)<<16
     z.writestr(info,b,compress_type=zipfile.ZIP_DEFLATED)
 def common(z):
-    for name in ['README.md','README.en.md','LICENSE','DISCLAIMER.md','SECURITY.md','CHANGELOG.md','docs/images/settings.png']:
+    for name in ['README.md','README.en.md','LICENSE','DISCLAIMER.md','SECURITY.md','CHANGELOG.md','docs/images/settings.png','docs/images/settings-en.png']:
         entry(z,name,P(name).read_bytes())
     entry(z,'licenses/Go.txt',(P(subprocess.check_output(['go','env','GOROOT'],text=True).strip())/'LICENSE').read_bytes())
     for mod in ('github.com/energye/systray','github.com/ebitengine/purego'):
@@ -39,7 +39,7 @@ for i,(arch,cpu) in enumerate([('amd64',0x01000007),('arm64',0x0100000c)]):
     (out/('mac-'+arch)).unlink()
 info=dict(CFBundleExecutable='FoxTunnel',CFBundleIdentifier='local.foxtunnel.desktop',
           CFBundleName='FoxTunnel',CFBundleDisplayName='FoxTunnel',CFBundlePackageType='APPL',
-          CFBundleShortVersionString='2.3.0',CFBundleVersion='2302',CFBundleInfoDictionaryVersion='6.0',
+          CFBundleShortVersionString='2.4.0',CFBundleVersion='2401',CFBundleInfoDictionaryVersion='6.0',
           LSUIElement=True,LSMinimumSystemVersion='13.0',NSHighResolutionCapable=True)
 with zipfile.ZipFile(out/'FoxTunnel-macOS-Universal.zip','w') as z:
     entry(z,'FoxTunnel.app/Contents/Info.plist',plistlib.dumps(info))

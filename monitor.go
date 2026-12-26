@@ -5,12 +5,13 @@ import (
 	"fmt"
 	"html/template"
 	"math"
+
 	"time"
 )
 
 //go:embed monitor.html
 var monitorHTML string
-var dashboard = template.Must(template.New("monitor").Parse(monitorHTML))
+var dashboard = template.Must(template.New("monitor").Funcs(languageFuncs).Parse(monitorHTML + languageTemplate))
 
 func rate(b float64) string {
 	if b >= 1024*1024 {
@@ -33,6 +34,7 @@ type metrics struct {
 func readings() metrics {
 	mu.Lock()
 	defer mu.Unlock()
+	lang := currentLanguage()
 	var data metrics
 	var rx, tx, peak float64
 	if current != nil {
@@ -63,10 +65,15 @@ func readings() metrics {
 			case w.blocked:
 				row.State = "检查配置"
 			case !w.retryAt.IsZero():
-				row.State = fmt.Sprintf("%.0f 秒后重试", math.Ceil(max(0, time.Until(w.retryAt).Seconds())))
+				format := "%.0f 秒后重试"
+				if lang.Code == "en" {
+					format = "Retry in %.0f s"
+				}
+				row.State = fmt.Sprintf(format, math.Ceil(max(0, time.Until(w.retryAt).Seconds())))
 			case w.retries > 0:
 				row.State = "重连中"
 			}
+			row.State = lang.text(row.State)
 			data.Rows = append(data.Rows, row)
 		}
 	}

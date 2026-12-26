@@ -1,0 +1,58 @@
+{{define "picker"}}
+<label class="lang-picker"><select id="ui-language" aria-label="界面语言 / Language">
+<option value="auto" data-en="System default">跟随系统</option>
+<option value="zh-CN">简体中文</option>
+<option value="en">English</option>
+</select></label>
+{{end}}
+{{define "sync"}}
+<script nonce="{{.}}">
+(()=>{
+ const picker=document.getElementById('ui-language')
+ const endpoint=location.pathname+'/language'
+ const labels=Array.from(document.querySelectorAll('[data-en]'),node=>{
+   const property=node.hasAttribute('placeholder')?'placeholder':'textContent'
+   return {node,property,zh:node[property],en:node.dataset.en}
+ })
+ let active, revision=0
+ function apply(lang){
+   if(!active || active.Code!==lang.Code){
+     document.documentElement.lang=lang.Code
+     for(const item of labels)item.node[item.property]=lang.Code==='en'?item.en:item.zh
+   }
+   active=lang
+   if(picker.value!==lang.Mode)picker.value=lang.Mode
+ }
+ apply({{language}})
+ if(location.protocol==='file:')return
+ picker.onchange=async()=>{
+   revision++
+   picker.disabled=true
+   try{
+     const r=await fetch(endpoint,{method:'POST',body:new URLSearchParams({language:picker.value})})
+     if(!r.ok)throw Error()
+     apply(await r.json())
+   }catch{
+     picker.value=active.Mode
+     alert(active.Code==='en'?'Could not save the language. Reopen this page from the tray.':'语言保存失败，请从托盘重新打开此页。')
+   }finally{picker.disabled=false}
+ }
+ async function sync(){
+   const ticket=revision
+   try{
+     if(!picker.disabled){
+       const r=await fetch(endpoint,{cache:'no-store'})
+       if(!r.ok)throw Error()
+       const data=await r.json()
+       if(ticket===revision)apply(data)
+     }
+     setTimeout(sync,1000)
+   }catch{
+     picker.disabled=true
+     picker.title=active.Code==='en'?'Reopen this page from the tray':'请从托盘重新打开此页'
+   }
+ }
+ setTimeout(sync,1000)
+})()
+</script>
+{{end}}

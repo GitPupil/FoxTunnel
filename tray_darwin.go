@@ -1,12 +1,23 @@
 package main
 
 import (
+	"context"
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 	"os/exec"
 	"runtime"
+	"time"
 )
 
+func systemLanguage() string {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, "/usr/bin/defaults", "read", "-g", "AppleLanguages").Output()
+	if err == nil {
+		return firstAppleLanguage(string(out))
+	}
+	return "en"
+}
 func init()                { runtime.LockOSThread() }
 func tool(s string) string { return "/usr/bin/" + s }
 func hide(c *exec.Cmd)     {}
@@ -17,9 +28,10 @@ func openURL(url string, firefox bool) error {
 	return exec.Command("/usr/bin/open", url).Run()
 }
 func alert(s string) {
+	s = currentLanguage().text(s)
 	exec.Command("/usr/bin/osascript", "-e", `on run argv
- display dialog (item 1 of argv) with title "FoxTunnel" buttons {"好"}
- end run`, "--", s).Run()
+ display dialog (item 1 of argv) with title "FoxTunnel" buttons {(item 2 of argv)}
+ end run`, "--", s, currentLanguage().text("好")).Run()
 }
 
 var sel = objc.RegisterName
@@ -38,7 +50,7 @@ func tick(_ objc.ID, _ objc.SEL, _ objc.ID) {
 	}
 	last = v
 	button.Send(sel("setTitle:"), str([]string{"⚪", "🟠", "🟢"}[v.Color]+" SSH"))
-	button.Send(sel("setToolTip:"), str(v.Status+"  "+v.IP))
+	button.Send(sel("setToolTip:"), str(v.Language.text(v.Status)+"  "+v.IP))
 	for i, item := range items {
 		label, on := v.label(i)
 		item.Send(sel("setTitle:"), str(label))
@@ -71,10 +83,10 @@ func runTray() {
 	menu := cls("NSMenu").Send(sel("new"))
 	menu.Send(sel("setAutoenablesItems:"), false)
 	for i, title := range titles {
-		if i == ccDefault || i == start || i == settings || i == quit {
+		if i == langAuto || i == ccDefault || i == start || i == settings || i == quit {
 			menu.Send(sel("addItem:"), cls("NSMenuItem").Send(sel("separatorItem")))
 		}
-		item := menu.Send(sel("addItemWithTitle:action:keyEquivalent:"), str(title), sel("chooseItem:"), str(""))
+		item := menu.Send(sel("addItemWithTitle:action:keyEquivalent:"), str(currentLanguage().text(title)), sel("chooseItem:"), str(""))
 		item.Send(sel("setTarget:"), target)
 		item.Send(sel("setTag:"), i)
 		items = append(items, item)

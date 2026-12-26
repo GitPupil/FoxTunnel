@@ -16,6 +16,14 @@ import (
 	"unsafe"
 )
 
+func systemLanguage() string {
+	// The low ten bits of LANGID identify the primary language.
+	id, _, _ := syscall.NewLazyDLL("kernel32.dll").NewProc("GetUserDefaultUILanguage").Call()
+	if id&0x3ff == 4 {
+		return "zh-CN"
+	}
+	return "en"
+}
 func hide(c *exec.Cmd) {
 	c.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
 }
@@ -44,6 +52,7 @@ func openURL(url string, firefox bool) error {
 	return c.Run()
 }
 func alert(s string) {
+	s = currentLanguage().text(s)
 	msg, _ := syscall.UTF16PtrFromString(s)
 	title, _ := syscall.UTF16PtrFromString("FoxTunnel")
 	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(msg)), uintptr(unsafe.Pointer(title)), 0)
@@ -77,10 +86,10 @@ func runTray() {
 		tray.SetIcon(icon(0))
 		items := make([]*tray.MenuItem, len(titles))
 		for i, t := range titles {
-			if i == ccDefault || i == start || i == settings || i == quit {
+			if i == langAuto || i == ccDefault || i == start || i == settings || i == quit {
 				tray.AddSeparator()
 			}
-			items[i] = tray.AddMenuItem(t, "")
+			items[i] = tray.AddMenuItem(currentLanguage().text(t), "")
 			items[i].Click(func() {
 				go func() {
 					if i == quit {
@@ -101,7 +110,7 @@ func runTray() {
 				if v.Color != last.Color {
 					tray.SetIcon(icon(v.Color))
 				}
-				tray.SetTooltip("FoxTunnel · " + v.Status + "  " + v.IP)
+				tray.SetTooltip("FoxTunnel · " + v.Language.text(v.Status) + "  " + v.IP)
 				for i, item := range items {
 					label, on := v.label(i)
 					item.SetTitle(label)
