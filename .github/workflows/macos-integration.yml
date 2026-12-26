@@ -35,7 +35,7 @@ jobs:
             -p FoxTunnel-macOS-Universal.zip -p FoxTunnel-SHA256SUMS.txt
       - name: Prepare local SSH servers and Firefox
         run: |
-          python -m pip install asyncssh==2.25.0 playwright==1.56.0
+          python -m pip install -r ci/requirements.txt
           python -m playwright install firefox
       - name: Verify package, install, authenticate and transfer
         env:

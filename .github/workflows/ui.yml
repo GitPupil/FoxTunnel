@@ -33,7 +33,7 @@ jobs:
         run: |
           go mod download
           go mod verify
-          python -m pip install playwright==1.56.0
+          python -m pip install -r ci/requirements.txt
           python -m playwright install firefox
       - name: Exercise native menus, settings, monitor and Firefox
         run: python ci/ui/run.py
