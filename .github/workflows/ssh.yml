@@ -1,0 +1,53 @@
+name: SSH and stability
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: 'Duration after authentication checks (seconds)'
+        type: choice
+        options: ['0', '600', '3600']
+        default: '600'
+  schedule:
+    - cron: '17 4 * * 0'
+  push:
+    branches: [main]
+    paths: ['*.go', 'go.*', 'ci/ssh/**', 'ci/macos-integration/endpoints.py', '.github/workflows/ssh.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  ssh:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - run: go mod download
+      - run: go mod verify
+      - run: python -m pip install -r ci/ssh/requirements.txt
+      - name: Authenticate, transfer, reconnect and check cleanup
+        env:
+          TARGET_ENV: ${{ runner.environment }}
+          FOX_TEST_SECONDS: ${{ github.event_name == 'schedule' && '3600' || inputs.seconds || '0' }}
+          PYTHONUTF8: '1'
+        run: python ci/ssh/run.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ssh-metrics-${{ runner.os }}
+          path: ssh-metrics.json
+          if-no-files-found: error
+          retention-days: 14
