@@ -6,18 +6,22 @@
 
 FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser extension or system proxy change is required. It starts manually and stays disconnected on normal launch. The current interface is in Simplified Chinese. The menu translations below match the app.
 
-> **For lawful, authorized use only.** Examples include research, education, network testing and remote work. Do not unlawfully bypass restrictions, access systems without permission, violate others' rights or engage in illegal activities. Read the [Disclaimer and Acceptable Use](DISCLAIMER.md#disclaimer-and-acceptable-use) before use. The [MIT License](LICENSE) remains unchanged.
+> **Disclaimer and acceptable use** · Use FoxTunnel only for lawful, authorized purposes such as research, education, network testing and remote work. Follow applicable laws and service terms. Do not unlawfully bypass access controls, access systems without permission or violate the rights of others.
+>
+> FoxTunnel is provided as is, without guarantees of anonymity or uninterrupted service. Read the [full disclaimer](DISCLAIMER.md#disclaimer-and-acceptable-use) before use. This notice does not add to or modify the [MIT License](LICENSE).
 
 > **Automatic mode allows direct connections.** When the proxy stops or SSH fails, Firefox may use the local network and reveal your normal public IP. An unexpected exit IP triggers a warning only. Avoid automatic mode if direct connections must be blocked.
 
 ## v2.3.0-rc.2 · Release candidate
 
-This release candidate includes the bilingual disclaimer in the settings page and both archives. Verify the archives using the accompanying `FoxTunnel-SHA256SUMS.txt` for this build.
+This release candidate includes the bilingual disclaimer in the settings page and both archives. Verify the archives using the accompanying [FoxTunnel-SHA256SUMS.txt](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.2/FoxTunnel-SHA256SUMS.txt) for this build.
+
+[Release notes](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.3.0-rc.2) · Sign in with a GitHub account that has access to this private repository to download the files.
 
 | Platform | Archive | Verification |
 | --- | --- | --- |
-| Windows x64 | `FoxTunnel-Windows-x64.zip` | Tested on Windows |
-| macOS 13+, Intel and Apple Silicon | `FoxTunnel-macOS-Universal.zip` | Cross-compiled, pending Mac hardware testing |
+| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.2/FoxTunnel-Windows-x64.zip) | Tested on Windows |
+| macOS 13+, Intel and Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.2/FoxTunnel-macOS-Universal.zip) | Cross-compiled, pending Mac hardware testing |
 
 Neither app carries a publisher signature. The Mac app has not been notarized by Apple. Before extracting, run the command for your platform in the download folder and compare the result with the matching entry in the checksum file.
 
