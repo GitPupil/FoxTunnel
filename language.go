@@ -140,6 +140,8 @@ func english(s string) string {
 }
 
 var translations = map[string]string{
+	"出口 IP 查询已关闭":        "Exit IP checks off",
+	"隧道就绪 · 未查询出口":       "Tunnel ready · Exit IP unchecked",
 	"服务器列表格式错误":          "Server list is invalid. Check your configuration file.",
 	"请缩短服务器名称并移除控制字符":    "Shorten the server name and remove control characters.",
 	"服务器名称已存在，请换一个名称":    "That server name is already in use. Choose another name.",

@@ -41,11 +41,12 @@ var form = template.Must(template.New("settings").Funcs(languageFuncs).Funcs(tem
 	"options":      func() []int { return []int{1, 4, 8, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16} },
 	"mode":         func(n int) string { return Config{Tunnels: n}.mode() },
 	"count":        func(c Config) int { return c.count() },
-}).Parse(page + languageTemplate))
+}).Parse(page + languageTemplate + privacyTemplate))
 
 type Profile struct {
 	Name, Path string
 	Managed    bool
+	Strict     bool
 }
 
 func profiles(root string) []Profile {
@@ -65,7 +66,9 @@ func profiles(root string) []Profile {
 		}
 		data, _ := os.ReadFile(filepath.Join(p, "user.js"))
 		managed := matchesPrefs(string(data), prefs(p, true))
-		item := Profile{section["Name"], p, managed}
+		strict := strictPort(string(data)) != 0
+		managed = managed || strict
+		item := Profile{section["Name"], p, managed, strict}
 		if managed || section["Default"] == "1" {
 			list = append([]Profile{item}, list...)
 		} else {
@@ -114,6 +117,14 @@ func manual(p string, port int) string {
 	return prefs(p, false) + fmt.Sprintf("user_pref(\"network.proxy.socks\", \"127.0.0.1\");\r\nuser_pref(\"network.proxy.socks_port\", %d);\r\nuser_pref(\"network.proxy.socks_version\", 5);\r\n", port)
 }
 func setFirefox(p string, port int, auto bool) error {
+	mode := "manual"
+	if auto {
+		mode = "auto"
+	}
+	return applyFirefox(p, port, mode)
+}
+func applyFirefox(p string, port int, mode string) error {
+	auto := mode == "auto"
 	path := filepath.Join(p, "user.js")
 	old, e := os.ReadFile(path)
 	if e != nil && !os.IsNotExist(e) {
@@ -123,8 +134,11 @@ func setFirefox(p string, port int, auto bool) error {
 	if _, suffix, found := strings.Cut(string(old), "network.proxy.socks_port\", "); found {
 		fmt.Sscanf(suffix, "%d", &prevPort)
 	}
-	if e == nil && !matchesPrefs(string(old), prefs(p, true)) && !matchesPrefs(string(old), prefs(p, false)) && !matchesPrefs(string(old), manual(p, prevPort)) {
+	if e == nil && strictPort(string(old)) == 0 && !matchesPrefs(string(old), prefs(p, true)) && !matchesPrefs(string(old), prefs(p, false)) && !matchesPrefs(string(old), manual(p, prevPort)) {
 		return errors.New("保留了原有 user.js，请在 Firefox 中手动配置")
+	}
+	if mode == "strict" {
+		return write(path, []byte(strictPrefs(port)))
 	}
 	target := filepath.Join(p, "FoxTunnel.pac")
 	previous, err := os.ReadFile(target)
@@ -202,14 +216,14 @@ func save(r *http.Request, ps []Profile) (string, error) {
 	}
 	note := "设置已保存。请从托盘或菜单栏开启代理。"
 	if val("mode") != "" {
-		if val("mode") != "auto" && val("mode") != "manual" {
+		if val("mode") != "auto" && val("mode") != "manual" && val("mode") != "strict" {
 			return "", errors.New("未知代理模式")
 		}
 		n, err := strconv.Atoi(val("profile"))
 		if err != nil || n < 0 || n >= len(ps) {
 			return "", errors.New("请先打开一次 Firefox 并选择配置")
 		}
-		if e = setFirefox(ps[n].Path, c.Port, val("mode") == "auto"); e != nil {
+		if e = applyFirefox(ps[n].Path, c.Port, val("mode")); e != nil {
 			return "", e
 		}
 		note = "已保存。请完全退出 Firefox 再打开一次，之后可直接从托盘切换。"
@@ -251,6 +265,10 @@ func openLocalPage(monitorOnly bool) {
 	var setup setupSession
 	server := &http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 100 * time.Second, MaxHeaderBytes: 16384}
 	server.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !monitorOnly && r.Host == host && r.URL.Path == path+"/privacy" {
+			servePrivacy(w, r, origin)
+			return
+		}
 		if !monitorOnly && r.Host == host && r.URL.Path == path+"/servers" {
 			serveServers(w, r, origin)
 			return
@@ -318,6 +336,7 @@ func openLocalPage(monitorOnly bool) {
 		book, _ := loadBook()
 		c := book.Config
 		msg := reason
+		choices := privacy
 		mu.Unlock()
 		first := c.Host == ""
 		if first {
@@ -332,7 +351,14 @@ func openLocalPage(monitorOnly bool) {
 				c = submitted
 			}
 		}
-		form.Execute(w, map[string]any{"Entries": book.entries(), "ServerID": book.ID, "ServerName": book.Name, "Revision": book.Revision, "First": first, "Nonce": nonce, "Config": c, "Profiles": ps, "Note": note, "Error": msg})
+		// Keep submission indices stable, but refresh mode labels after each save.
+		displayed := append([]Profile(nil), ps...)
+		for i, p := range displayed {
+			data, _ := os.ReadFile(filepath.Join(p.Path, "user.js"))
+			displayed[i].Strict = strictPort(string(data)) != 0
+			displayed[i].Managed = displayed[i].Strict || matchesPrefs(string(data), prefs(p.Path, true))
+		}
+		form.Execute(w, map[string]any{"Privacy": choices, "PrivacyPolicy": privacyPolicy, "Notice": !choices.valid(), "Entries": book.entries(), "ServerID": book.ID, "ServerName": book.Name, "Revision": book.Revision, "First": first, "Nonce": nonce, "Config": c, "Profiles": displayed, "Note": note, "Error": msg})
 	})
 	lifetime := 10 * time.Minute
 	if monitorOnly {

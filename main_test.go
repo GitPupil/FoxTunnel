@@ -71,6 +71,9 @@ func TestTunnel(t *testing.T) {
 	if os.Getenv("LIVE_TRAY_TEST") != "yes" {
 		t.Skip()
 	}
+	oldPrivacy := privacy
+	privacy = privacySettings{Version: noticeVersion, Mode: ipAuto}
+	t.Cleanup(func() { privacy = oldPrivacy })
 	c, e := load()
 	if e != nil {
 		t.Fatal(e)

@@ -69,6 +69,7 @@ section>div{min-width:0}
 <h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#173149"/><path d="M6 7l10 6h8L34 7l-2 17-12 10L8 24z" fill="#ff8b40"/><path d="M8 18l9 5 3 7 3-7 9-5-2 7-10 9-10-9z" fill="#fff3dc"/><path d="M17 29h6l-3 3z" fill="#173149"/></svg>FoxTunnel</h1>
 <small data-en="Local only · Manual start">仅限本机　·　手动启动</small>{{template "picker"}}
 </header>
+{{template "privacy" .}}
 <details id="health">
 <summary><span data-en="Local diagnostics">本机诊断</span> · <span id="healthState" aria-live="polite">…</span></summary>
 <p id="healthText"></p>
@@ -110,7 +111,7 @@ section>div{min-width:0}
 <p class="wide notice" id="passwordInfo" hidden data-en="Enter a real hostname or IP and username. Password mode skips SSH aliases. Enter your password in the system dialog when testing or starting the proxy. It stays in memory for that session only.">请填写实际域名或 IP 和用户名。密码模式不使用 SSH 别名。测试连接或开启代理时，在系统弹窗中输入密码。密码仅在本次会话的内存中使用。</p>
 <div class="extra" id="localPort"><label for="port" data-en="Local SOCKS5 port">本机 SOCKS5 端口</label><div class="keyrow"><input id="port" name="port" type="number" min="1024" max="65535" required value="{{.Port}}"><button id="freePort" type="button" class="secondary" data-en="Auto-select">自动选择</button></div></div>
 <div class="wide" id="keys"><label for="key" data-en="Private key path">私钥文件路径</label><div class="keyrow"><input id="key" name="key" value="{{.Key}}" data-en="~/.ssh/id_ed25519 or leave blank for SSH defaults" placeholder="~/.ssh/id_ed25519　留空使用 SSH 配置"><button type="button" id="browse" class="secondary" data-en="Browse…">选择文件…</button></div><p data-en="Select a private key, or leave blank to use your SSH defaults. Only the path is saved.">选择私钥文件，或留空使用 SSH 默认配置。仅保存文件路径。</p></div>
-<label class="extra"><span data-en="Expected exit IP (optional)">预期出口 IP（可选）</span><input name="expected" value="{{.Expected}}" data-en="Optional IP to verify" placeholder="填写后会核对出口是否一致"></label>
+<label class="extra"><span data-en="Expected exit IP (optional)">预期出口 IP（可选）</span><input name="expected" value="{{.Expected}}" data-en="Verified only when IP checks run" placeholder="仅在执行出口查询时核对"></label>
 <label class="extra"><span data-en="Load balancing">负载均衡模式</span><select name="tunnels">{{range options}}<option value="{{.}}" {{if eq . (count $.Config)}}selected{{end}} data-en="{{english (mode .)}} · {{.}} {{if eq . 1}}tunnel{{else}}tunnels{{end}}">{{mode .}} · {{.}} 条隧道</option>{{end}}</select></label>
 <label class="wide extra"><span data-en="Server congestion control">服务器拥塞控制</span><select name="cc"><option value="" {{if eq .CC ""}}selected{{end}} data-en="Server default">跟随服务器默认配置</option><option value="cubic" {{if eq .CC "cubic"}}selected{{end}}>CUBIC</option><option value="bbr" {{if eq .CC "bbr"}}selected{{end}}>BBR</option></select></label>
 {{end}}</section><div class="extra"><p><span data-en="Server default leaves the server unchanged. Selecting an algorithm requires Linux, Python 3, ss and administrative privileges. During setup other new connections may inherit the temporary default. Switching from the tray rebuilds tunnels. Firefox automatic mode may connect directly during the switch.">跟随默认配置不会修改服务器。指定算法需要 Linux、Python 3、ss 和相应权限。建连时短暂改变服务器默认算法，也会影响同期其他新连接。托盘可在线切换，重建隧道期间 Firefox 自动模式可能直连。</span></p><p><span data-en="Stop the proxy before changing connection modes here. New connections are assigned by speed, setup time and load. Click the speed row in the tray for live monitoring.">在此更换模式前先关闭代理。新连接按速度、建连耗时和负载分配。点击托盘网速行查看实时监控。</span></p><p><span data-en="Use Test connection to verify SSH login. Never paste a private key.">点击“测试连接”验证 SSH 登录。请勿粘贴私钥内容。</span></p></div><div id="testbox">
@@ -124,9 +125,9 @@ section>div{min-width:0}
 <div class="actions"><button type="button" id="approve" data-en="Fingerprint matches · Trust and test">指纹一致，信任并测试</button><button type="button" id="reject" class="secondary" data-en="Cancel">取消</button></div>
 </div></div></article>
 <article id="firefox"><div id="summary" hidden></div><h2><span>02</span><span data-en="Firefox automatic switching">Firefox 自动切换</span></h2><section>
-<label><span data-en="Firefox profile">浏览器配置</span><select name="profile">{{range $i,$p:=.Profiles}}<option value="{{$i}}" data-en="{{$p.Name}}{{if $p.Managed}} · Enabled{{end}}">{{$p.Name}}{{if $p.Managed}} · 已启用{{end}}</option>{{else}}<option value="" data-en="No profiles found. Start Firefox first.">未发现配置，请先运行 Firefox</option>{{end}}</select></label>
-<label><span data-en="Action on save">保存时执行</span><select name="mode"><option value="" data-en="Keep current settings">保持现状</option><option value="auto" data-en="Enable automatic switching">开启自动切换</option><option value="manual" data-en="Use manual proxy">改为手动代理</option></select></label></section>
-<p><span data-en="After changing proxy mode, quit Firefox completely and reopen it once. In manual mode, closing the tunnel can leave Firefox offline.">更改模式后，请完全退出 Firefox 再打开一次。手动模式下关闭隧道会导致浏览器无法联网。</span></p><p class="notice"><span data-en="Automatic mode allows direct connections. Sites may see your public IP if the proxy stops or disconnects.">自动模式允许直连。代理关闭或意外断开时，网站可能看到你的真实出口 IP。</span></p></article>
+<label><span data-en="Firefox profile">浏览器配置</span><select name="profile">{{range $i,$p:=.Profiles}}<option value="{{$i}}" data-strict="{{$p.Strict}}" data-en="{{$p.Name}}{{if $p.Strict}} · Block direct fallback{{else if $p.Managed}} · Enabled{{end}}">{{$p.Name}}{{if $p.Strict}} · 禁止直连回退{{else if $p.Managed}} · 已启用{{end}}</option>{{else}}<option value="" data-en="No profiles found. Start Firefox first.">未发现配置，请先运行 Firefox</option>{{end}}</select></label>
+<label><span data-en="Action on save">保存时执行</span><select name="mode"><option value="" data-en="Keep current settings">保持现状</option><option value="auto" data-en="Enable automatic switching">开启自动切换</option><option value="strict" data-en="Block direct fallback">禁止直连回退</option><option value="manual" data-en="Use manual proxy">改为手动代理</option></select></label></section>
+<p><span data-en="After changing proxy mode, quit Firefox completely and reopen it once. In manual mode, closing the tunnel can leave Firefox offline.">更改模式后，请完全退出 Firefox 再打开一次。手动模式下关闭隧道会导致浏览器无法联网。</span></p><p class="notice"><span data-en="Automatic mode allows direct connections. Sites may see your public IP if the proxy stops or disconnects.">自动模式允许直连。代理关闭或意外断开时，网站可能看到你的真实出口 IP。</span> <span data-en="Block direct fallback keeps Firefox web requests on the proxy even when offline, except loopback. It does not protect other apps or traffic bypassing Firefox proxy rules.">禁止直连回退时，受 Firefox 代理规则控制的网页请求在隧道断开时将无法联网，本机回环除外。其他应用和绕过代理规则的流量不受保护。</span></p></article>
 <div class="usage">
 <p><strong>仅限合法、获授权的用途。</strong>请仅用于科研、教学、网络测试等合规场景。请勿非法绕过访问限制或未经授权访问系统。</p>
 <p lang="en"><strong>For lawful, authorized use only.</strong> Use for research, education or other lawful purposes. Do not unlawfully bypass restrictions or access systems without permission.</p>
@@ -189,7 +190,7 @@ section>div{min-width:0}
   $('guide').hidden=false
   $('advanced').hidden=false
   $('connection').classList.add('simple')
-  if(form.elements.profile.value!=='')form.elements.mode.value='auto'
+  if(form.elements.profile.value!=='' && form.elements.profile.selectedOptions[0].dataset.strict!=='true')form.elements.mode.value='auto'
   step(false)
  }
  $('advanced').onclick=()=>{$('connection').classList.remove('simple');$('advanced').hidden=true}

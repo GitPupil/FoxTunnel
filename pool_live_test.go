@@ -18,6 +18,9 @@ func TestLivePool(t *testing.T) {
 	if os.Getenv("FOXTUNNEL_LIVE_POOL") != "yes" {
 		t.Skip("requires a configured SSH server")
 	}
+	oldPrivacy := privacy
+	privacy = privacySettings{Version: noticeVersion, Mode: ipAuto}
+	t.Cleanup(func() { privacy = oldPrivacy })
 	c, err := load()
 	if err != nil {
 		t.Fatal(err)

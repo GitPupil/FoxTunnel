@@ -16,17 +16,18 @@ import (
 // mu protects the current session, worker counters and tray state. No SSH or
 // network I/O runs under mu except binding the public loopback listener.
 type pool struct {
-	cc        congestion
-	cfg       Config
-	listener  net.Listener
-	ctx       context.Context
-	cancel    context.CancelFunc
-	done      chan struct{}
-	workers   []*worker
-	next      int
-	available chan struct{}
-	checking  bool
-	clients   sync.WaitGroup
+	cancelProbe context.CancelFunc
+	cc          congestion
+	cfg         Config
+	listener    net.Listener
+	ctx         context.Context
+	cancel      context.CancelFunc
+	done        chan struct{}
+	workers     []*worker
+	next        int
+	available   chan struct{}
+	checking    bool
+	clients     sync.WaitGroup
 }
 type worker struct {
 	addr             string
@@ -284,7 +285,7 @@ func (p *pool) runWorker(w *worker, slots chan struct{}) error {
 				close(p.available)
 			}
 			if first {
-				go check(p)
+				go checkAutomatic(p)
 			}
 			mu.Unlock()
 			// Limit simultaneous handshakes, not the number of established tunnels.

@@ -92,6 +92,13 @@ func planBrowser(ps []Profile, oldPort, newPort int) ([]localEdit, bool, error) 
 		if err != nil && !os.IsNotExist(err) {
 			return nil, false, err
 		}
+		if n := strictPort(string(data)); n != 0 {
+			managed = true
+			if n != newPort {
+				edits = append(edits, localEdit{path, data, []byte(strictPrefs(newPort)), false})
+			}
+			continue
+		}
 		if matchesPrefs(string(data), manual(p.Path, oldPort)) {
 			managed = true
 			if oldPort != newPort {

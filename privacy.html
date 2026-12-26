@@ -1,0 +1,39 @@
+{{define "privacy"}}
+<details id="privacy" {{if .Notice}}open{{end}} style="border:1px solid #87cbbc;background:#f1fbf8;padding:14px 18px;border-radius:14px;margin:14px 0">
+<summary style="cursor:pointer;font-weight:700"><span data-en="Privacy & acceptable use">隐私与使用须知</span> ·
+<span id="badgeOff" data-en="IP checks off">出口查询已关闭</span><span id="badgeManual" hidden data-en="Manual IP checks">仅手动查询</span><span id="badgeAuto" hidden data-en="Automatic IP checks">自动查询</span></summary>
+<p data-en="Use only authorized servers and networks for lawful activities such as research or administration. Respect access restrictions and local laws.">仅在授权的服务器和网络上用于科研、运维等合法活动。请遵守当地法规和访问限制。</p>
+<p data-en="Connection settings and preferences stay on this device. No analytics. SSH tests and connections expose your source IP and account to your server. It can see destinations and unencrypted content.">连接设置与偏好保存在本机，无使用统计。测试和连接时，SSH 服务器可看到来源 IP 和账号，以及转发的目标和未加密内容。</p>
+<label><span data-en="Third-party exit IP checks">第三方出口 IP 查询</span>
+<select id="ipMode"><option value="off" data-en="Off (default)">关闭（默认）</option><option value="manual" data-en="Manual only">仅手动</option><option value="auto" data-en="Automatic and manual">自动及手动</option></select></label>
+<p data-en="Refresh checks your exit via the tunnel at api.ipify.org, then checkip.amazonaws.com if needed. Automatic mode also checks on connection and reconnection. The browser check opens checkip.amazonaws.com and may connect directly. These services see the public IP and request headers.">刷新时通过隧道向 api.ipify.org 查询出口，失败后尝试 checkip.amazonaws.com。自动模式还会在连接和重连时查询。浏览器检测会打开 checkip.amazonaws.com，可能直连。服务方可见公网 IP 和请求头。</p>
+<details><summary data-en="Full privacy policy · 中文 / English">完整隐私政策 · 中文 / English</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;max-height:320px;overflow:auto" tabindex="0">{{.PrivacyPolicy}}</pre></details>
+<p><button type="button" id="savePrivacy" data-en="Save privacy choices">保存隐私选项</button>
+<span role="status"><span id="privacySaved" hidden data-en="Saved">已保存</span><span id="privacyError" hidden data-en="Unable to save. Reload and retry.">保存失败，请刷新重试。</span><span id="privacyPending" data-en="Optional. Checks stay off until enabled and saved here.">可选。只有在此启用并保存后才允许查询。</span></span></p>
+</details>
+<script nonce="{{.Nonce}}">
+(()=>{
+ let state={{.Privacy}} || {Mode:'off',Revision:''}
+ const get=id=>document.getElementById(id), mode=get('ipMode'), save=get('savePrivacy')
+ function render(){
+  mode.value=state.Mode
+  for(const name of ['Off','Manual','Auto'])get('badge'+name).hidden=name.toLowerCase()!==state.Mode
+  get('privacyPending').hidden=!!state.Version
+ }
+ render()
+ mode.onchange=()=>{get('privacySaved').hidden=true;get('privacyError').hidden=true}
+ save.onclick=async()=>{
+  save.disabled=mode.disabled=true
+  get('privacySaved').hidden=get('privacyError').hidden=true
+  try{
+   const r=await fetch(location.pathname+'/privacy',{method:'POST',body:new URLSearchParams({mode:mode.value,revision:state.Revision})})
+   if(!r.ok)throw Error()
+   state=await r.json()
+   render()
+   get('privacySaved').hidden=false
+  }catch{get('privacyError').hidden=false}
+  finally{save.disabled=mode.disabled=false}
+ }
+})()
+</script>
+{{end}}

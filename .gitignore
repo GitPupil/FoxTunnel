@@ -18,6 +18,7 @@ authorized_keys*
 secrets/
 credentials.*
 connection.json
+privacy.json
 config.local.*
 *.local.json
 settings.local.*

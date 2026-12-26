@@ -21,7 +21,7 @@ def build(tmp, target=None):
     src = tmp / "source"
     src.mkdir()
     for pattern in ("*.go", "*.html", "go.mod", "go.sum", "FoxTunnel.pac",
-                    "DISCLAIMER.md", "cc_guard.py", "cc_verify.py"):
+                    "PRIVACY.md", "DISCLAIMER.md", "cc_guard.py", "cc_verify.py"):
         for path in ROOT.glob(pattern):
             if not path.name.endswith("_test.go"):
                 shutil.copyfile(path, src / path.name)
@@ -30,8 +30,8 @@ def build(tmp, target=None):
     patch(src / "main.go", '"127.0.0.1:47183"', '"127.0.0.1:0"')
     patch(src / f"tray_{target}.go", "func alert(s string) {",
           'func alert(s string) {panic(s)}\nfunc unusedAlert(s string){')
-    patch(src / "main.go", "result, problem := probe(p.ctx, p.cfg)",
-          'result,problem:="","probe failed"; if socksReady(p.ctx,p.cfg.addr()){result=p.cfg.Expected;problem=""}')
+    patch(src / "main.go", "func probe(ctx context.Context, c Config) (string, string) {",
+          'func probe(ctx context.Context, c Config) (string, string) {panic("unexpected external IP query")}\nfunc unusedProbe(ctx context.Context, c Config) (string, string) {')
     patch(src / "pool.go", 'tool("ssh"), args...', 'os.Args[0], "stub", cfg.addr()')
     patch(src / "pool.go", '"os/exec"', '"os/exec"; "os"')
     patch(src / "pool.go", 'args := cfg.args()', '')

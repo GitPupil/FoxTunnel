@@ -1,5 +1,10 @@
 # FoxTunnel · Changelog
 
+## v2.6.0-rc.1 · 本地候选版 / Local candidate
+
+- 新增中英文隐私政策、首次使用告知和网络请求说明。第三方出口查询默认关闭，可选仅手动或自动及手动。Firefox 新增禁止直连回退选项。
+- Added a bilingual privacy policy, first-run notice and network disclosures. Exit checks default to off, with manual and automatic options. Firefox can now block direct fallback.
+
 ## v2.5.0-rc.3 · 本地候选版 / Local candidate
 
 - 支持多台服务器的新增、编辑、重命名、选择和删除。保留原连接配置，共用本机端口。切换前请关闭代理。

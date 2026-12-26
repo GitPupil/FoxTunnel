@@ -68,6 +68,19 @@ def browser_test(exe, work):
             lang = settings.locator("#ui-language")
             other = monitor.locator("#ui-language")
             button = settings.locator("#save")
+            panel = settings.locator("#privacy")
+            option = settings.locator("#ipMode")
+            expect(panel).to_have_attribute("open", "")
+            expect(option).to_have_value("off")
+            for choice in ("manual", "auto", "off"):
+                option.select_option(choice)
+                settings.locator("#savePrivacy").click()
+                expect(settings.locator("#privacySaved")).to_be_visible()
+                settings.reload()
+                expect(option).to_have_value(choice)
+                expect(option).to_be_hidden()
+                panel.locator("summary").first.click()
+            details.append("PASS privacy notice, default off and three saved query modes")
             expect(settings.locator("#healthText")).to_contain_text("Firefox")
             settings.locator("#auth").select_option("password")
             expect(settings.locator("#keys")).to_be_hidden()
@@ -215,7 +228,15 @@ def browser_test(exe, work):
             with socket.socket() as occupied:
                 occupied.bind(("127.0.0.1", saved["Port"]))
                 occupied.listen()
-                pac_file.unlink()
+                # Windows may still hold a read handle from the initial health check.
+                for attempt in range(20):
+                    try:
+                        pac_file.unlink()
+                        break
+                    except PermissionError:
+                        if attempt == 19:
+                            raise
+                        time.sleep(.05)
                 settings.goto(settings.url)
                 settings.locator("#repair").click()
                 expect(settings.locator("#healthText")).to_contain_text("已修复")
@@ -224,6 +245,13 @@ def browser_test(exe, work):
                 assert f":{updated['Port']};" in pac_file.read_text()
             details.append("PASS local diagnostics, authentication choices, busy port and missing PAC repair")
             details.append("PASS first-run wizard with simulated picker and SSH responses")
+            settings.locator("[name=mode]").select_option("strict")
+            with settings.expect_navigation():
+                button.click()
+            expect(settings.locator("[name=profile] option:checked")).to_have_attribute("data-strict", "true")
+            strict = pac_file.with_name("user.js").read_bytes()
+            assert b"strict v1" in strict
+            (work.parent / "strict.js").write_bytes(strict)
             lang.select_option("auto")
             expect(other).to_have_value("auto")
             assert not errors, errors
@@ -233,13 +261,14 @@ def browser_test(exe, work):
         proc.wait(timeout=10)
 
 
-def pac():
+def pac(root):
     env = os.environ.copy()
+    env["STRICT_TEST_JS"] = str(root / "strict.js")
     if not env.get("FIREFOX_BIN"):
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
             env["FIREFOX_BIN"] = pw.firefox.executable_path
-    subprocess.run([sys.executable, "test_switch.py"], cwd=ROOT, env=env, check=True, timeout=85)
+    subprocess.run([sys.executable, "test_switch.py"], cwd=ROOT, env=env, check=True, timeout=140)
 
 
 def report():
@@ -276,7 +305,7 @@ def run():
         exe = build(root)
         for name, test in [("Native menu / 原生菜单", lambda: native(exe, root / "native")),
                            ("Settings and monitor / 设置与监控", lambda: browser_test(exe, root / "web")),
-                           ("Firefox PAC / 自动切换", pac)]:
+                           ("Firefox PAC / 自动切换与禁止直连回退", lambda: pac(root))]:
             try:
                 test()
                 status = "PASS"

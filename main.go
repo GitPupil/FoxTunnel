@@ -170,6 +170,7 @@ const (
 var titles = []string{"FoxTunnel", "出口 IP   —", "SOCKS5", "隧道", "实时网速与负载", "跟随服务器默认配置", "CUBIC", "BBR", "开启代理", "关闭代理", "刷新出口 IP", "用 Firefox 查看实际出口", "连接与 Firefox 设置…", "跟随系统", "简体中文", "English", "退出并关闭代理"}
 
 type View struct {
+	IPAllowed                    bool
 	Language                     Language
 	Server, Status, IP, Addr, CC string
 	RestoreWarning               bool
@@ -188,6 +189,7 @@ func snapshot() View {
 	mu.Lock()
 	defer mu.Unlock()
 	v := view
+	v.IPAllowed = privacy.allowed()
 	v.Server = selectedServer
 	v.Language = currentLanguage()
 	if current != nil {
@@ -234,6 +236,9 @@ func (v View) label(i int) (string, bool) {
 		}
 		return "FoxTunnel  ·  " + tr(v.Status), false
 	case ipLine:
+		if !v.IPAllowed {
+			return tr("出口 IP 查询已关闭"), false
+		}
 		return tr("出口 IP") + "   " + v.IP, false
 	case endpoint:
 		return "SOCKS5   " + v.Addr, false
@@ -252,8 +257,10 @@ func (v View) label(i int) (string, bool) {
 		return tr(titles[i]), !v.Active
 	case stop:
 		return tr(titles[i]), v.Active
+	case browser:
+		return tr(titles[i]), v.IPAllowed
 	case refresh:
-		return tr(titles[i]), v.Ready
+		return tr(titles[i]), v.Ready && v.IPAllowed
 	}
 	return tr(titles[i]), true
 }
@@ -291,30 +298,7 @@ func connect() {
 	view = View{CC: c.CC, Status: "连接中", Addr: c.addr(), IP: "—", Active: true, Color: 1, Total: c.count()}
 	go p.run()
 }
-func check(p *pool) {
-	mu.Lock()
-	if p == nil || current != p || p.checking || p.ctx.Err() != nil || p.online() == 0 {
-		mu.Unlock()
-		return
-	}
-	p.checking = true
-	view.Status = "检测中"
-	view.IP = "—"
-	view.Color = 1
-	view.Ready = false
-	mu.Unlock()
-	result, problem := probe(p.ctx, p.cfg)
-	mu.Lock()
-	defer mu.Unlock()
-	p.checking = false
-	if current != p || p.ctx.Err() != nil {
-		return
-	}
-	view.Ready = true
-	if result == "" {
-		view.Status = problem
-		return
-	}
+func setExitResult(p *pool, result string) {
 	view.IP = result + "   " + time.Now().Format("15:04:05")
 	if p.cfg.Expected != "" && result != p.cfg.Expected {
 		view.Status = "出口不符"
@@ -366,6 +350,9 @@ func action(i int) {
 		mu.Unlock()
 		check(p)
 	case browser:
+		if !snapshot().IPAllowed {
+			return
+		}
 		if err := openURL("https://checkip.amazonaws.com/", true); err != nil {
 			alert("无法打开 Firefox，请检查是否已安装。")
 		}
@@ -400,6 +387,7 @@ func main() {
 			c.Close()
 		}
 	}()
+	privacy = readPrivacy()
 	book, e := loadBook()
 	c := book.Config
 	selectedServer = book.Name
@@ -409,8 +397,13 @@ func main() {
 	if e != nil || c.Host == "" {
 		view.Status = "请配置连接"
 		go openSettings()
-	} else if len(os.Args) == 2 && os.Args[1] == "--connect" {
-		connect()
+	} else {
+		if !privacy.valid() {
+			go openSettings()
+		}
+		if len(os.Args) == 2 && os.Args[1] == "--connect" {
+			connect()
+		}
 	}
 	runTray()
 	disconnect()

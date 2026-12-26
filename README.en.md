@@ -12,6 +12,12 @@ FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser ext
 
 > **Automatic mode allows direct connections.** When the proxy stops or SSH fails, Firefox may use the local network and reveal your normal public IP. An unexpected exit IP triggers a warning only. Avoid automatic mode if direct connections must be blocked.
 
+## Privacy and connection modes
+
+On first launch or upgrade, review **Privacy & acceptable use** and the [privacy policy](PRIVACY.md). Third-party IP checks are off by default and optional. Click **Save privacy choices**. Manual only enables tray refresh and browser checks. Automatic and manual also checks on connection and reconnection. Without a check, the expected IP is not compared.
+
+To stop web access when disconnected, choose **Block direct fallback**, save and fully restart Firefox. This covers web requests following the selected profile’s proxy rules, with loopback access retained. It cannot block other apps, WebRTC or browser traffic bypassing the proxy. Choose automatic switching and restart Firefox to revert.
+
 ## Previous stable release v2.4.0 (without the wizard)
 
 Switch languages while connected, balance new connections across 1–16 tunnels and check live traffic from the menu. This release disables SSH `LocalCommand` for FoxTunnel sessions.
@@ -47,11 +53,11 @@ FoxTunnel saves the choice in `language.txt` next to the connection file. No for
 ## Set up Firefox
 
 1. Use an authorized SSH server that permits dynamic forwarding. Install OpenSSH, curl and Firefox. Start Firefox once to create a profile.
-2. Launch the local v2.5.0-rc.3 build. Open `FoxTunnel.exe` on Windows or move `FoxTunnel.app` to Applications on Mac. First launch opens a wizard. Existing users can test from **Connection and Firefox settings**.
+2. Launch the local v2.6.0-rc.1 build. Open `FoxTunnel.exe` on Windows or move `FoxTunnel.app` to Applications on Mac. First launch opens a wizard. Existing users can test from **Connection and Firefox settings**.
 3. Choose a private key or SSH defaults for aliases and agents. For **SSH password**, enter the real hostname or IP, port (default 22) and username. Password mode skips SSH configuration files and requires the server to allow password authentication. Use the native prompt for testing and again when starting the proxy. Tunnels share the password for that session only. The wizard starts with four tunnels and selects a free local port if 1080 is busy.
 4. Click **Test connection**. Compare any new SHA-256 host fingerprint independently with the server console or administrator. Confirm only an exact match. Confirmation appends the host key to `~/.ssh/known_hosts` even if authentication later fails. For jump hosts or unsupported SSH setups, verify using system SSH first. The test checks login and a temporary local SOCKS5 listener. It does not verify external forwarding or exit IP.
 5. Select **Next · Firefox**. Verify the profile and action before saving. Automatic switching is preselected when a profile exists. Select **Keep current settings** to skip browser changes. After changing the proxy mode, fully quit and restart Firefox once.
-6. Select **Start proxy** (connect). Use **Check exit IP in Firefox** to check the browser exit IP. Select **Stop proxy** (disconnect) and reload the same page to check the direct route. Existing connections may need to be reopened.
+6. Select **Start proxy** (connect). If IP checks are enabled, use **Check exit IP in Firefox** to check the browser exit IP. In automatic switching mode, select **Stop proxy** (disconnect) and reload the same page to check the direct route. Existing connections may need to be reopened.
 
 ![First-run wizard with example data](docs/images/wizard-en.png)
 
@@ -101,7 +107,7 @@ Click the download/upload rate row to open a loopback-only dashboard. Every seco
 | Connection and Firefox settings | View errors and settings. Disconnect before changing the connection |
 | Stop proxy and quit | Stop the tunnel and quit |
 
-Green means the exit check passed. Orange indicates a pending check or a problem. Gray means disconnected. Check your SSH login and port availability if startup fails. Loopback port `47183` is reserved for single-instance detection. In manual proxy mode, stopping SSH can leave Firefox offline.
+Green indicates a ready tunnel. Read the status to see whether the exit was checked. Orange indicates a pending check or a problem. Gray means disconnected. Check your SSH login and port availability if startup fails. Loopback port `47183` is reserved for single-instance detection. In manual proxy mode, stopping SSH can leave Firefox offline.
 
 ## Upgrade and removal
 
