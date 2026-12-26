@@ -126,6 +126,20 @@ func TestForward(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer peer.Close()
+	// Accept can return before DialContext completes on the forwarding side.
+	// Prove the second connection was assigned before cancelling the pool,
+	// then leave both ends open and idle to exercise shutdown.
+	deadline := time.Now().Add(4 * time.Second)
+	if err := peer.SetReadDeadline(deadline); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := idle.Write([]byte{1}); err != nil {
+		t.Fatal("second connection write:", err)
+	}
+	var marker [1]byte
+	if _, err := io.ReadFull(peer, marker[:]); err != nil || marker[0] != 1 {
+		t.Fatalf("second connection not forwarded: marker=%d err=%v", marker[0], err)
+	}
 	cancel()
 	front.Close()
 	select {
@@ -133,8 +147,9 @@ func TestForward(t *testing.T) {
 	case <-time.After(3 * time.Second):
 		t.Fatal("shutdown blocked by idle client")
 	}
-	if w.active != 0 || w.assigned != 2 {
-		t.Fatalf("bad accounting: %+v", w)
+	if w.active != 0 || w.assigned != 2 || p.workers[0].active != 0 || p.workers[0].assigned != 0 {
+		t.Fatalf("unexpected active/assigned counts: healthy=%d/%d failed=%d/%d",
+			w.active, w.assigned, p.workers[0].active, p.workers[0].assigned)
 	}
 }
 func TestOccupiedPort(t *testing.T) {

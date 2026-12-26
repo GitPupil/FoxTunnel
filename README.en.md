@@ -18,16 +18,18 @@ Choose **System default**, **简体中文** or **English** from the tray, macOS 
 
 FoxTunnel saves the choice in `language.txt` next to the connection file. No form submission or restart is needed. Open pages sync while their sessions are valid, preserving unsaved inputs. The disclaimer remains bilingual.
 
-## Download v2.4.0-rc.1 · Pre-release
+## Download v2.4.0-rc.2 · Pre-release
 
-[Release notes](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.4.0-rc.1) · [SHA-256 checksums](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0-rc.1/FoxTunnel-SHA256SUMS.txt)
+RC2 fixes an intermittent connection count failure in the automated forwarding test. Proxy forwarding, runtime counters and language switching are unchanged from RC1. No configuration changes are needed.
+
+[Release notes](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.4.0-rc.2) · [SHA-256 checksums](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0-rc.2/FoxTunnel-SHA256SUMS.txt)
 
 Sign in with a GitHub account that has access to this private repository. Each package includes both English and Simplified Chinese. To upgrade, quit the old app before extracting and running this build. FoxTunnel keeps your connection settings and initially follows your system language.
 
 | Platform | Archive | Verification |
 | --- | --- | --- |
-| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0-rc.1/FoxTunnel-Windows-x64.zip) | Tested on Windows |
-| macOS 13+, Intel and Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0-rc.1/FoxTunnel-macOS-Universal.zip) | Cross-compiled, pending Mac hardware testing |
+| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0-rc.2/FoxTunnel-Windows-x64.zip) | Tested on Windows |
+| macOS 13+, Intel and Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0-rc.2/FoxTunnel-macOS-Universal.zip) | Cross-compiled, pending Mac hardware testing |
 
 Neither app carries a publisher signature. The Mac app has not been notarized by Apple. Before extracting, run the command for your platform in the download folder and compare the result with the matching entry in the checksum file.
 

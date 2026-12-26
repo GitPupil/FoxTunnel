@@ -1,5 +1,10 @@
 # FoxTunnel · Changelog
 
+## v2.4.0-rc.2 · 转发测试修复 / Forwarding test fix
+
+- `TestForward` 在第二条连接传输一个字节后才关闭连接池，避免拨号尚未完成时误报。新增对失败隧道计数的检查。代理运行逻辑保持不变。
+- `TestForward` now waits for a byte on the second connection before shutting down the pool. It checks counters on both the working and failed tunnels. Runtime behavior is unchanged.
+
 ## v2.4.0-rc.1 · 双语界面候选版 / Bilingual interface release candidate
 
 - 界面语言可跟随系统或手动选择简体中文、英文。切换时保留连接和未保存的表单内容。
