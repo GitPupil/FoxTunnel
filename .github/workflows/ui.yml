@@ -1,0 +1,51 @@
+name: FoxTunnel desktop UI
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ui:
+    name: UI / ${{ matrix.os }}
+    if: github.event.repository.private
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Prepare browser and verified modules
+        run: |
+          go mod download
+          go mod verify
+          python -m pip install playwright==1.56.0
+          python -m playwright install firefox
+      - name: Exercise native menus, settings, monitor and Firefox
+        run: python ci/ui/run.py
+      - name: Upload bilingual UI report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: FoxTunnel-UI-${{ runner.os }}
+          path: |
+            dist/ui-report/test-report.html
+            dist/ui-report/results.json
+            dist/ui-report/settings-*.png
+            dist/ui-report/monitor-*.png
+          retention-days: 14
+          if-no-files-found: error
