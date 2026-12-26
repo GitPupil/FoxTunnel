@@ -177,6 +177,9 @@ func (p *pool) runWorker(w *worker, slots chan struct{}) error {
 		return err
 	}
 	cfg := p.cfg
+	if cfg.Password && cfg.session.rejected.Load() {
+		return fmt.Errorf("Permission denied")
+	}
 	cfg.Port = local.Addr().(*net.TCPAddr).Port
 	local.Close()
 	args := cfg.args()
@@ -208,6 +211,11 @@ func (p *pool) runWorker(w *worker, slots chan struct{}) error {
 		notify := verified
 		go func() { s := bufio.NewScanner(out); notify <- s.Scan() && s.Text() == "VERIFIED" }()
 	}
+	cleanup, err := cfg.prepareSSH(p.ctx, cmd)
+	if err != nil {
+		return err
+	}
+	defer cleanup()
 	hide(cmd)
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
@@ -217,13 +225,20 @@ func (p *pool) runWorker(w *worker, slots chan struct{}) error {
 	}
 	exited := make(chan struct{})
 	go func() { cmd.Wait(); close(exited) }()
-	timeout := time.NewTimer(22 * time.Second)
+	wait := 22 * time.Second
+	if cfg.Password {
+		wait = 90 * time.Second
+	}
+	timeout := time.NewTimer(wait)
 	defer timeout.Stop()
 	ticker := time.NewTicker(200 * time.Millisecond)
 	defer ticker.Stop()
 	for {
 		select {
 		case <-exited:
+			if cfg.Password && strings.Contains(strings.ToLower(stderr.String()), "permission denied") {
+				cfg.session.rejected.Store(true)
+			}
 			return fmt.Errorf("SSH 启动失败。%s", strings.TrimSpace(stderr.String()))
 		case <-p.ctx.Done():
 			<-exited
@@ -292,7 +307,11 @@ func (p *pool) run() {
 	accepted := make(chan struct{})
 	go func() { defer close(accepted); p.serve() }()
 	var wg sync.WaitGroup
-	slots := make(chan struct{}, 3)
+	limit := 3
+	if p.cfg.Password {
+		limit = 1
+	}
+	slots := make(chan struct{}, limit)
 	go p.sampleLoop()
 	for _, w := range p.workers {
 		wg.Go(func() { p.supervise(w, slots) })
@@ -312,6 +331,7 @@ func (p *pool) run() {
 	<-workersDone
 	p.clients.Wait()
 	ccErr := p.cc.close()
+	p.cfg.session.clear()
 	mu.Lock()
 	defer mu.Unlock()
 	current = nil

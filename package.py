@@ -17,6 +17,8 @@ def entry(z,path,b,mode=0o644):
 def common(z):
     for name in ['README.md','README.en.md','LICENSE','DISCLAIMER.md','SECURITY.md','CHANGELOG.md',
                  'docs/images/settings.png','docs/images/settings-en.png',
+                 'docs/images/servers.png','docs/images/servers-en.png',
+                 'docs/images/wizard.png','docs/images/wizard-en.png',
                  'docs/images/monitor.png','docs/images/monitor-en.png']:
         entry(z,name,P(name).read_bytes())
     entry(z,'licenses/Go.txt',(P(subprocess.check_output(['go','env','GOROOT'],text=True).strip())/'LICENSE').read_bytes())
@@ -41,7 +43,7 @@ for i,(arch,cpu) in enumerate([('amd64',0x01000007),('arm64',0x0100000c)]):
     (out/('mac-'+arch)).unlink()
 info=dict(CFBundleExecutable='FoxTunnel',CFBundleIdentifier='local.foxtunnel.desktop',
           CFBundleName='FoxTunnel',CFBundleDisplayName='FoxTunnel',CFBundlePackageType='APPL',
-          CFBundleShortVersionString='2.4.0',CFBundleVersion='2403',CFBundleInfoDictionaryVersion='6.0',
+          CFBundleShortVersionString='2.5.0',CFBundleVersion='2503',CFBundleInfoDictionaryVersion='6.0',
           LSUIElement=True,LSMinimumSystemVersion='13.0',NSHighResolutionCapable=True)
 with zipfile.ZipFile(out/'FoxTunnel-macOS-Universal.zip','w') as z:
     entry(z,'FoxTunnel.app/Contents/Info.plist',plistlib.dumps(info))

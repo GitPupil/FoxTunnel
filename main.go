@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
@@ -18,6 +17,8 @@ import (
 
 type Config struct {
 	Host, User, Key, Expected string
+	Password                  bool `json:"Password,omitempty"`
+	session                   *passwordSession
 	CC                        string `json:"CC,omitempty"`
 	SSHPort, Port, Tunnels    int
 }
@@ -36,12 +37,8 @@ func readConnection(path, legacy string) ([]byte, error) {
 	return b, err
 }
 func load() (Config, error) {
-	c := Config{Port: 1080}
-	b, e := readConnection(configPath, filepath.Join(base, "AliyunTray", "connection.json"))
-	if e == nil {
-		e = json.Unmarshal(b, &c)
-	}
-	return c, e
+	book, err := loadBook()
+	return book.Config, err
 }
 func (c Config) key() string {
 	if strings.HasPrefix(c.Key, "~/") {
@@ -82,6 +79,9 @@ func (c Config) validate() error {
 	if c.Expected != "" && net.ParseIP(c.Expected) == nil {
 		return errors.New("请检查预期出口 IP")
 	}
+	if c.Password && (c.User == "" || c.Key != "") {
+		return errors.New("密码登录需要用户名，请勿同时指定私钥")
+	}
 	if c.Key != "" {
 		f, e := os.Stat(c.key())
 		if e != nil || !filepath.IsAbs(c.key()) || !f.Mode().IsRegular() {
@@ -111,7 +111,12 @@ func (c Config) args() []string {
 	return c.sshArgs([]string{"-NT", "-a", "-x", "-D", c.addr()})
 }
 func (c Config) sshArgs(prefix []string) []string {
-	a := append(prefix, "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ExitOnForwardFailure=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-o", "ControlMaster=no", "-o", "ControlPath=none", "-o", "ForkAfterAuthentication=no")
+	batch := "BatchMode=yes"
+	if c.Password {
+		batch = "BatchMode=no"
+		prefix = append(prefix, "-F", "none", "-o", "PreferredAuthentications=password", "-o", "PasswordAuthentication=yes", "-o", "NumberOfPasswordPrompts=1", "-o", "PubkeyAuthentication=no", "-o", "KbdInteractiveAuthentication=no")
+	}
+	a := append(prefix, "-o", batch, "-o", "StrictHostKeyChecking=yes", "-o", "ExitOnForwardFailure=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-o", "ControlMaster=no", "-o", "ControlPath=none", "-o", "ForkAfterAuthentication=no")
 	// Do not run per-login desktop commands for each tunnel or reconnect.
 	a = append(a, "-o", "PermitLocalCommand=no")
 	if c.User != "" {
@@ -165,13 +170,13 @@ const (
 var titles = []string{"FoxTunnel", "出口 IP   —", "SOCKS5", "隧道", "实时网速与负载", "跟随服务器默认配置", "CUBIC", "BBR", "开启代理", "关闭代理", "刷新出口 IP", "用 Firefox 查看实际出口", "连接与 Firefox 设置…", "跟随系统", "简体中文", "English", "退出并关闭代理"}
 
 type View struct {
-	Language             Language
-	Status, IP, Addr, CC string
-	RestoreWarning       bool
-	Color                int
-	Active, Ready        bool
-	Online, Total        int
-	Rate                 string
+	Language                     Language
+	Server, Status, IP, Addr, CC string
+	RestoreWarning               bool
+	Color                        int
+	Active, Ready                bool
+	Online, Total                int
+	Rate                         string
 }
 
 var mu sync.Mutex
@@ -183,6 +188,7 @@ func snapshot() View {
 	mu.Lock()
 	defer mu.Unlock()
 	v := view
+	v.Server = selectedServer
 	v.Language = currentLanguage()
 	if current != nil {
 		v.Online = current.online()
@@ -223,6 +229,9 @@ func (v View) label(i int) (string, bool) {
 		}
 		return prefix + tr("拥塞控制") + " · " + tr(ccLabels[n]), ccIndex(v.CC) != n
 	case info:
+		if v.Server != "" {
+			return "FoxTunnel  ·  " + v.Server + "  ·  " + tr(v.Status), false
+		}
 		return "FoxTunnel  ·  " + tr(v.Status), false
 	case ipLine:
 		return tr("出口 IP") + "   " + v.IP, false
@@ -270,6 +279,9 @@ func connect() {
 		return
 	}
 	ctx, cancel := context.WithCancel(context.Background())
+	if c.Password {
+		c.session = &passwordSession{}
+	}
 	p := &pool{cfg: c, listener: l, ctx: ctx, cancel: cancel, done: make(chan struct{}), available: make(chan struct{})}
 	for range c.count() {
 		p.workers = append(p.workers, &worker{})
@@ -342,7 +354,7 @@ func action(i int) {
 	switch i {
 	case start:
 		if c, e := load(); e != nil || c.Host == "" {
-			openSettings()
+			go openSettings()
 		} else {
 			connect()
 		}
@@ -388,7 +400,9 @@ func main() {
 			c.Close()
 		}
 	}()
-	c, e := load()
+	book, e := loadBook()
+	c := book.Config
+	selectedServer = book.Name
 	view.Addr = c.addr()
 	view.Total = c.count()
 	view.CC = c.CC

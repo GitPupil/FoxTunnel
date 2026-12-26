@@ -5,7 +5,6 @@ import (
 	"context"
 	_ "embed"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"io"
 	"os/exec"
@@ -92,6 +91,11 @@ func (g *guard) close() error {
 }
 func startGuard(c Config) (*guard, error) {
 	cmd := exec.Command(tool("ssh"), c.remoteArgs(guardScript, false)...)
+	cleanup, err := c.prepareSSH(context.Background(), cmd)
+	if err != nil {
+		return nil, err
+	}
+	defer cleanup()
 	hide(cmd)
 	in, e := cmd.StdinPipe()
 	if e != nil {
@@ -117,7 +121,11 @@ func startGuard(c Config) (*guard, error) {
 		g.done <- cmd.Wait()
 		close(g.lines)
 	}()
-	line := g.exchange("", 25*time.Second)
+	timeout := 25 * time.Second
+	if c.Password {
+		timeout = 90 * time.Second
+	}
+	line := g.exchange("", timeout)
 	if line == "READY" {
 		return g, nil
 	}
@@ -211,7 +219,8 @@ func changeCC(mode string) error {
 	actions.Lock()
 	defer actions.Unlock()
 	mu.Lock()
-	c, e := load()
+	book, e := loadBook()
+	c := book.Config
 	if e != nil || c.Host == "" {
 		mu.Unlock()
 		return errors.New("请先保存连接设置")
@@ -225,8 +234,8 @@ func changeCC(mode string) error {
 		mu.Unlock()
 		return e
 	}
-	b, _ := json.MarshalIndent(c, "", "  ")
-	if e = write(configPath, b); e != nil {
+	book.Config = c
+	if e = book.persist(); e != nil {
 		mu.Unlock()
 		return e
 	}

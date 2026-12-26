@@ -47,5 +47,7 @@ jobs:
             dist/ui-report/results.json
             dist/ui-report/settings-*.png
             dist/ui-report/monitor-*.png
+            dist/ui-report/wizard-*.png
+            dist/ui-report/servers-*.png
           retention-days: 14
           if-no-files-found: error

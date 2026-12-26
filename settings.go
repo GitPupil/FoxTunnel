@@ -131,18 +131,11 @@ func setFirefox(p string, port int, auto bool) error {
 	if err != nil && !os.IsNotExist(err) {
 		return err
 	}
-	if err == nil {
-		parts := strings.Split(string(previous), "127.0.0.1:")
-		if len(parts) != 2 {
-			return errors.New("已有其他 PAC 文件")
-		}
-		n, _, _ := strings.Cut(parts[1], ";")
-		if _, err = strconv.Atoi(n); err != nil || strings.ReplaceAll(strings.Replace(string(previous), ":"+n+";", ":1080;", 1), "\r", "") != strings.ReplaceAll(pac, "\r", "") {
-			return errors.New("已有其他 PAC 文件")
-		}
+	if err == nil && !ownedPAC(previous) {
+		return errors.New("已有其他 PAC 文件")
 	}
 	if auto {
-		if e = write(target, []byte(strings.Replace(pac, ":1080;", fmt.Sprintf(":%d;", port), 1))); e != nil {
+		if e = write(target, []byte(pacData(port))); e != nil {
 			return e
 		}
 	}
@@ -151,35 +144,61 @@ func setFirefox(p string, port int, auto bool) error {
 	}
 	return write(path, []byte(prefs(p, true)))
 }
+func formConfig(r *http.Request) (Config, error) {
+	val := func(k string) string { return strings.TrimSpace(r.PostFormValue(k)) }
+	port, e := strconv.Atoi(val("port"))
+	if e != nil {
+		return Config{}, errors.New("请填写本机端口")
+	}
+	sshPort := 0
+	if val("ssh") != "" {
+		sshPort, e = strconv.Atoi(val("ssh"))
+		if e != nil || sshPort < 1 {
+			return Config{}, errors.New("请检查 SSH 端口")
+		}
+	}
+	count, err := strconv.Atoi(val("tunnels"))
+	if err != nil || count < 1 || count > 16 {
+		return Config{}, errors.New("请选择 1 至 16 条隧道")
+	}
+	c := Config{CC: val("cc"), Host: val("host"), User: val("user"), Key: val("key"), Expected: val("expected"), SSHPort: sshPort, Port: port, Tunnels: count}
+	if val("auth") == "password" {
+		c.Password = true
+		c.Key = ""
+	}
+	if e = c.validate(); e != nil {
+		return Config{}, e
+	}
+	return c, nil
+}
 func save(r *http.Request, ps []Profile) (string, error) {
 	actions.Lock()
 	defer actions.Unlock()
 	mu.Lock()
 	defer mu.Unlock()
 	val := func(k string) string { return strings.TrimSpace(r.PostFormValue(k)) }
-	port, e := strconv.Atoi(val("port"))
+	c, e := formConfig(r)
 	if e != nil {
-		return "", errors.New("请填写本机端口")
-	}
-	sshPort := 0
-	if val("ssh") != "" {
-		sshPort, e = strconv.Atoi(val("ssh"))
-		if e != nil || sshPort < 1 {
-			return "", errors.New("请检查 SSH 端口")
-		}
-	}
-	count, err := strconv.Atoi(val("tunnels"))
-	if err != nil || count < 1 || count > 16 {
-		return "", errors.New("请选择 1 至 16 条隧道")
-	}
-	c := Config{CC: val("cc"), Host: val("host"), User: val("user"), Key: val("key"), Expected: val("expected"), SSHPort: sshPort, Port: port, Tunnels: count}
-	if e = c.validate(); e != nil {
 		return "", e
 	}
-	old, _ := load()
+	book, readErr := loadBook()
+	if readErr != nil && !os.IsNotExist(readErr) {
+		return "", errors.New("服务器列表格式错误")
+	}
+	if r.PostForm.Has("revision") && (val("revision") != book.Revision || val("serverID") != book.ID) {
+		return "", staleBook
+	}
+	name, err := book.nameFor(book.ID, val("serverName"), c.Host)
+	if err != nil {
+		return "", err
+	}
+	old := book.Config
 	old.Tunnels = old.count()
 	if current != nil && old != c {
 		return "", errors.New("请先关闭代理，再更改连接参数")
+	}
+	if current == nil && freePort(c.Port) != c.Port {
+		return "", errors.New("本机端口已占用")
 	}
 	note := "设置已保存。请从托盘或菜单栏开启代理。"
 	if val("mode") != "" {
@@ -201,10 +220,12 @@ func save(r *http.Request, ps []Profile) (string, error) {
 			}
 		}
 	}
-	b, _ := json.MarshalIndent(c, "", "  ")
-	if e = write(configPath, b); e != nil {
+	book.Name = name
+	book.Config = c
+	if e = book.persist(); e != nil {
 		return "", e
 	}
+	selectedServer = book.Name
 	if current == nil {
 		view = View{CC: c.CC, Status: "已关闭", Addr: c.addr(), IP: "—", Total: c.count()}
 		reason = ""
@@ -227,8 +248,17 @@ func openLocalPage(monitorOnly bool) {
 	if !monitorOnly {
 		ps = profiles(ffroot())
 	}
-	server := &http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, MaxHeaderBytes: 16384}
+	var setup setupSession
+	server := &http.Server{ReadTimeout: 5 * time.Second, WriteTimeout: 100 * time.Second, MaxHeaderBytes: 16384}
 	server.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !monitorOnly && r.Host == host && r.URL.Path == path+"/servers" {
+			serveServers(w, r, origin)
+			return
+		}
+		if !monitorOnly && r.Host == host && (r.URL.Path == path+"/browse" || r.URL.Path == path+"/check" || r.URL.Path == path+"/diagnose" || r.URL.Path == path+"/repair" || r.URL.Path == path+"/port") {
+			setup.serve(w, r, origin, strings.TrimPrefix(r.URL.Path, path+"/"))
+			return
+		}
 		if r.Host == host && r.URL.Path == path+"/language" {
 			serveLanguage(w, r, origin)
 			return
@@ -271,6 +301,10 @@ func openLocalPage(monitorOnly bool) {
 				http.Error(w, "Bad request", 400)
 				return
 			}
+			if !r.PostForm.Has("revision") || !r.PostForm.Has("serverID") {
+				http.Error(w, "Reopen settings", 409)
+				return
+			}
 			var err error
 			note, err = save(r, ps)
 			if err != nil {
@@ -281,10 +315,24 @@ func openLocalPage(monitorOnly bool) {
 			return
 		}
 		mu.Lock()
-		c, _ := load()
+		book, _ := loadBook()
+		c := book.Config
 		msg := reason
 		mu.Unlock()
-		form.Execute(w, map[string]any{"Nonce": nonce, "Config": c, "Profiles": ps, "Note": note, "Error": msg})
+		first := c.Host == ""
+		if first {
+			c.Tunnels = 4
+			if n := freePort(c.Port); n != 0 {
+				c.Port = n
+			}
+		}
+		if strings.HasPrefix(note, "未保存") && r.PostFormValue("serverID") == book.ID && r.PostFormValue("revision") == book.Revision {
+			book.Name = r.PostFormValue("serverName")
+			if submitted, err := formConfig(r); err == nil {
+				c = submitted
+			}
+		}
+		form.Execute(w, map[string]any{"Entries": book.entries(), "ServerID": book.ID, "ServerName": book.Name, "Revision": book.Revision, "First": first, "Nonce": nonce, "Config": c, "Profiles": ps, "Note": note, "Error": msg})
 	})
 	lifetime := 10 * time.Minute
 	if monitorOnly {

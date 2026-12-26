@@ -33,25 +33,97 @@ summary:focus-visible{outline:2px solid #137369}
 .terms h3{font-size:14px}
 .terms ul{padding-left:20px;font-size:13px;margin:6px 0}
 @media(max-width:560px){section{grid-template-columns:1fr}header,footer{flex-wrap:wrap}article{padding:18px}}
+[hidden],.simple .extra{display:none!important}
+#guide{margin-top:24px}#guide strong{font-size:22px}#guide p{margin:4px 0}
+.steps,.keyrow,.actions{display:flex;gap:10px;align-items:center}
+.steps{margin:16px 0}.steps span{flex:1;border-top:4px solid #d7e0eb;padding-top:6px;color:#52657c}
+#guide:not(.second) .steps span:first-child,#guide.second .steps span:last-child{border-color:#10675e;color:#10675e;font-weight:600}
+.keyrow input,section label{min-width:0}.keyrow button{margin-top:5px;white-space:nowrap}
+.actions{flex-wrap:wrap;margin-top:16px}
+.secondary{background:#edf5f5;color:#105a52;padding:11px 16px}
+.secondary:hover{background:#dbeeee}button:disabled{opacity:.52;cursor:default}
+#testbox{border-top:1px solid #e2e9f0;margin-top:18px}
+#testbox p{margin-top:8px}
+#result,#trust,#summary{background:#fff3df;border-radius:10px;padding:14px;margin-top:14px;overflow-wrap:anywhere}
+#result.success,#summary{background:#def4ed;color:#085749}
+#trust code{display:block;margin-top:6px;font-size:14px;user-select:all}
+footer .actions{margin:0}
+#health{border:1px solid #dce3ec;background:#fff;border-radius:12px;padding:10px 18px;margin-top:16px}
+#healthText{white-space:pre-line;line-height:1.85;margin:6px 0}
+#healthState.warn{color:#975500}
+#health .actions{margin:10px 0 2px}
+section>div{min-width:0}
+#serverPanel{padding:18px 26px}
+.serverTop,.serverRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.serverTop{justify-content:space-between;margin-bottom:12px}
+.serverTop h2,.serverRow select{margin:0}
+.serverTop small{overflow-wrap:anywhere}
+.serverRow select{flex:1;min-width:140px}
+.danger{color:#9c3029;background:#ffefed;padding:11px 16px}
+.danger:hover{background:#ffdfdb}
+#serverMessage{padding:10px 14px;background:#eff5fc;color:#183954;border-radius:10px}
+@media(max-width:560px){#serverPanel{padding:16px}.actions button{padding:10px 12px}}
 </style>
 <main>
 <header>
 <h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#173149"/><path d="M6 7l10 6h8L34 7l-2 17-12 10L8 24z" fill="#ff8b40"/><path d="M8 18l9 5 3 7 3-7 9-5-2 7-10 9-10-9z" fill="#fff3dc"/><path d="M17 29h6l-3 3z" fill="#173149"/></svg>FoxTunnel</h1>
 <small data-en="Local only · Manual start">仅限本机　·　手动启动</small>{{template "picker"}}
 </header>
+<details id="health">
+<summary><span data-en="Local diagnostics">本机诊断</span> · <span id="healthState" aria-live="polite">…</span></summary>
+<p id="healthText"></p>
+<p id="repairHint" hidden data-en="Repair updates the saved port if busy and synchronizes FoxTunnel-managed Firefox profiles. It preserves custom files.">修复会替换已被占用的已保存端口，并同步由 FoxTunnel 管理的 Firefox 配置。保留自定义文件。</p>
+<div class="actions"><button id="diagnose" class="secondary" type="button" data-en="Run diagnostics">重新诊断</button><button id="repair" type="button" hidden data-en="Repair saved settings">一键修复已保存设置</button></div>
+</details>
+<div id="guide" hidden>
+<strong data-en="Welcome to FoxTunnel">欢迎使用 FoxTunnel</strong>
+<p id="intro" data-en="Use your own SSH server. Test your connection before choosing a Firefox profile.">使用你自己的 SSH 服务器。先测试连接，再选择 Firefox 配置。</p>
+<div class="steps"><span data-en="1 · Connect">1 · 测试连接</span><span data-en="2 · Firefox">2 · 设置浏览器</span></div>
+</div>
 {{if .Note}}<aside data-en="{{english .Note}}">{{.Note}}</aside>{{end}}{{if .Error}}<aside class="warn" data-en="{{english .Error}}">{{.Error}}</aside>{{end}}
-<form method="post" autocomplete="off"><article><h2><span>01</span><span data-en="SSH connection">SSH 连接</span></h2><section>
+<form method="post" autocomplete="off">
+<input type="hidden" name="revision" id="revision" value="{{.Revision}}">
+<input type="hidden" name="serverID" id="serverID" value="{{.ServerID}}">
+{{if not .First}}
+<article id="serverPanel">
+<div class="serverTop"><h2 data-en="Servers">服务器管理</h2><small><span data-en="Selected for connection">当前使用</span> · <b id="currentName">{{.ServerName}}</b></small></div>
+<div class="serverRow">
+<select id="serverList" aria-label="选择服务器 / Select server"><option value="" disabled hidden data-en="New server">新服务器</option>{{range .Entries}}<option value="{{.ID}}" {{if eq .ID $.ServerID}}selected{{end}}>{{.Name}}</option>{{end}}</select>
+<button type="button" id="addServer" class="secondary" data-en="+ Add server">＋ 新增服务器</button>
+</div>
+<div id="serverActions" class="actions" hidden>
+<button type="button" id="useServer" data-en="Use this server">切换到此服务器</button>
+<button type="button" id="deleteServer" class="danger" data-en="Delete">删除</button>
+<button type="button" id="returnServer" class="secondary" data-en="Back to current">返回当前服务器</button>
+</div>
+<p data-en="Saving a new server does not switch connections. Stop the proxy before switching. All servers share the local port and Firefox settings.">新增保存后不会自动切换。切换前请先关闭代理。所有服务器共用本机端口和 Firefox 设置。</p>
+<p id="serverMessage" role="status" hidden></p>
+</article>
+{{end}}
+<article id="connection"><h2><span>01</span><span data-en="SSH connection">SSH 连接</span></h2><section>
+<label class="wide"><span data-en="Server name (optional)">服务器名称（可选）</span><input id="serverName" name="serverName" maxlength="128" value="{{.ServerName}}" placeholder="默认使用服务器地址" data-en="Defaults to the server address"></label>
 {{with .Config}}
 <label><span data-en="Server address or SSH alias">服务器地址或 SSH 别名</span><input name="host" required value="{{.Host}}" placeholder="server.example.com"></label>
 <label><span data-en="SSH port">SSH 端口</span><input name="ssh" type="number" min="1" max="65535" value="{{if .SSHPort}}{{.SSHPort}}{{end}}" data-en="SSH default" placeholder="默认或 SSH 配置"></label>
 <label><span data-en="Username">用户名</span><input name="user" value="{{.User}}" data-en="SSH default" placeholder="默认使用 SSH 配置"></label>
-<label><span data-en="Local SOCKS5 port">本机 SOCKS5 端口</span><input name="port" type="number" min="1024" max="65535" required value="{{.Port}}"></label>
-<label class="wide"><span data-en="Private key path">私钥文件路径</span><input name="key" value="{{.Key}}" data-en="~/.ssh/id_ed25519 or leave blank for SSH defaults" placeholder="~/.ssh/id_ed25519　留空使用 SSH 配置"></label>
-<label><span data-en="Expected exit IP (optional)">预期出口 IP（可选）</span><input name="expected" value="{{.Expected}}" data-en="Optional IP to verify" placeholder="填写后会核对出口是否一致"></label>
-<label><span data-en="Load balancing">负载均衡模式</span><select name="tunnels">{{range options}}<option value="{{.}}" {{if eq . (count $.Config)}}selected{{end}} data-en="{{english (mode .)}} · {{.}} {{if eq . 1}}tunnel{{else}}tunnels{{end}}">{{mode .}} · {{.}} 条隧道</option>{{end}}</select></label>
-<label class="wide"><span data-en="Server congestion control">服务器拥塞控制</span><select name="cc"><option value="" {{if eq .CC ""}}selected{{end}} data-en="Server default">跟随服务器默认配置</option><option value="cubic" {{if eq .CC "cubic"}}selected{{end}}>CUBIC</option><option value="bbr" {{if eq .CC "bbr"}}selected{{end}}>BBR</option></select></label>
-{{end}}</section><p><span data-en="Server default leaves the server unchanged. Selecting an algorithm requires Linux, Python 3, ss and administrative privileges. During setup other new connections may inherit the temporary default. Switching from the tray rebuilds tunnels. Firefox automatic mode may connect directly during the switch.">跟随默认配置不会修改服务器。指定算法需要 Linux、Python 3、ss 和相应权限。建连时短暂改变服务器默认算法，也会影响同期其他新连接。托盘可在线切换，重建隧道期间 Firefox 自动模式可能直连。</span></p><p><span data-en="Stop the proxy before changing connection modes here. New connections are assigned by speed, setup time and load. Click the speed row in the tray for live monitoring.">在此更换模式前先关闭代理。新连接按速度、建连耗时和负载分配。点击托盘网速行查看实时监控。</span></p><p><span data-en="Verify the SSH host fingerprint and set up noninteractive login first. Enter only the key path. Never paste a private key.">请先在本机验证 SSH 服务器指纹并配置免密登录。这里只填文件路径，请勿粘贴私钥内容。</span></p></article>
-<article><h2><span>02</span><span data-en="Firefox automatic switching">Firefox 自动切换</span></h2><section>
+<label><span data-en="Sign-in method">登录方式</span><select name="auth" id="auth"><option value="key" data-en="Private key or SSH defaults">私钥或 SSH 配置</option><option value="password" {{if .Password}}selected{{end}} data-en="SSH password">SSH 密码</option></select></label>
+<p class="wide notice" id="passwordInfo" hidden data-en="Enter a real hostname or IP and username. Password mode skips SSH aliases. Enter your password in the system dialog when testing or starting the proxy. It stays in memory for that session only.">请填写实际域名或 IP 和用户名。密码模式不使用 SSH 别名。测试连接或开启代理时，在系统弹窗中输入密码。密码仅在本次会话的内存中使用。</p>
+<div class="extra" id="localPort"><label for="port" data-en="Local SOCKS5 port">本机 SOCKS5 端口</label><div class="keyrow"><input id="port" name="port" type="number" min="1024" max="65535" required value="{{.Port}}"><button id="freePort" type="button" class="secondary" data-en="Auto-select">自动选择</button></div></div>
+<div class="wide" id="keys"><label for="key" data-en="Private key path">私钥文件路径</label><div class="keyrow"><input id="key" name="key" value="{{.Key}}" data-en="~/.ssh/id_ed25519 or leave blank for SSH defaults" placeholder="~/.ssh/id_ed25519　留空使用 SSH 配置"><button type="button" id="browse" class="secondary" data-en="Browse…">选择文件…</button></div><p data-en="Select a private key, or leave blank to use your SSH defaults. Only the path is saved.">选择私钥文件，或留空使用 SSH 默认配置。仅保存文件路径。</p></div>
+<label class="extra"><span data-en="Expected exit IP (optional)">预期出口 IP（可选）</span><input name="expected" value="{{.Expected}}" data-en="Optional IP to verify" placeholder="填写后会核对出口是否一致"></label>
+<label class="extra"><span data-en="Load balancing">负载均衡模式</span><select name="tunnels">{{range options}}<option value="{{.}}" {{if eq . (count $.Config)}}selected{{end}} data-en="{{english (mode .)}} · {{.}} {{if eq . 1}}tunnel{{else}}tunnels{{end}}">{{mode .}} · {{.}} 条隧道</option>{{end}}</select></label>
+<label class="wide extra"><span data-en="Server congestion control">服务器拥塞控制</span><select name="cc"><option value="" {{if eq .CC ""}}selected{{end}} data-en="Server default">跟随服务器默认配置</option><option value="cubic" {{if eq .CC "cubic"}}selected{{end}}>CUBIC</option><option value="bbr" {{if eq .CC "bbr"}}selected{{end}}>BBR</option></select></label>
+{{end}}</section><div class="extra"><p><span data-en="Server default leaves the server unchanged. Selecting an algorithm requires Linux, Python 3, ss and administrative privileges. During setup other new connections may inherit the temporary default. Switching from the tray rebuilds tunnels. Firefox automatic mode may connect directly during the switch.">跟随默认配置不会修改服务器。指定算法需要 Linux、Python 3、ss 和相应权限。建连时短暂改变服务器默认算法，也会影响同期其他新连接。托盘可在线切换，重建隧道期间 Firefox 自动模式可能直连。</span></p><p><span data-en="Stop the proxy before changing connection modes here. New connections are assigned by speed, setup time and load. Click the speed row in the tray for live monitoring.">在此更换模式前先关闭代理。新连接按速度、建连耗时和负载分配。点击托盘网速行查看实时监控。</span></p><p><span data-en="Use Test connection to verify SSH login. Never paste a private key.">点击“测试连接”验证 SSH 登录。请勿粘贴私钥内容。</span></p></div><div id="testbox">
+<div class="actions"><button type="button" id="check" data-en="Test connection">测试连接</button><button type="button" id="advanced" class="secondary" hidden data-en="Advanced settings">高级设置</button></div>
+<p data-en="Tests SSH login and a temporary local SOCKS5 listener. No exit IP check or browser changes.">测试 SSH 登录和临时本机 SOCKS5 端口，不查询出口 IP，不改浏览器设置。</p>
+<div id="result" role="status" hidden></div>
+<div id="trust" hidden>
+<strong data-en="Verify this server before signing in">登录前请核对服务器身份</strong>
+<code id="target"></code><code id="fingerprint"></code>
+<p data-en="Compare the SHA-256 fingerprint with the server console or administrator over a trusted channel. Confirming adds this public host key to ~/.ssh/known_hosts for your SSH clients. If unsure, cancel.">请通过服务器控制台或管理员等可信渠道核对 SHA-256 指纹。确认后会把主机公钥追加到本机 ~/.ssh/known_hosts，其他 SSH 客户端也可使用。如不确定请取消。</p>
+<div class="actions"><button type="button" id="approve" data-en="Fingerprint matches · Trust and test">指纹一致，信任并测试</button><button type="button" id="reject" class="secondary" data-en="Cancel">取消</button></div>
+</div></div></article>
+<article id="firefox"><div id="summary" hidden></div><h2><span>02</span><span data-en="Firefox automatic switching">Firefox 自动切换</span></h2><section>
 <label><span data-en="Firefox profile">浏览器配置</span><select name="profile">{{range $i,$p:=.Profiles}}<option value="{{$i}}" data-en="{{$p.Name}}{{if $p.Managed}} · Enabled{{end}}">{{$p.Name}}{{if $p.Managed}} · 已启用{{end}}</option>{{else}}<option value="" data-en="No profiles found. Start Firefox first.">未发现配置，请先运行 Firefox</option>{{end}}</select></label>
 <label><span data-en="Action on save">保存时执行</span><select name="mode"><option value="" data-en="Keep current settings">保持现状</option><option value="auto" data-en="Enable automatic switching">开启自动切换</option><option value="manual" data-en="Use manual proxy">改为手动代理</option></select></label></section>
 <p><span data-en="After changing proxy mode, quit Firefox completely and reopen it once. In manual mode, closing the tunnel can leave Firefox offline.">更改模式后，请完全退出 Firefox 再打开一次。手动模式下关闭隧道会导致浏览器无法联网。</span></p><p class="notice"><span data-en="Automatic mode allows direct connections. Sites may see your public IP if the proxy stops or disconnects.">自动模式允许直连。代理关闭或意外断开时，网站可能看到你的真实出口 IP。</span></p></article>
@@ -66,4 +138,267 @@ summary:focus-visible{outline:2px solid #137369}
 {{else if starts . "- "}}<ul lang="{{$lang}}">{{range lines .}}<li>{{strip . "- "}}</li>{{end}}</ul>
 {{else}}<p lang="{{$lang}}">{{.}}</p>{{end}}
 {{end}}</div></details></div>
-<footer style="margin-top:18px"><small><span data-en="This page expires in 10 minutes. Close it after saving.">页面有效期 10 分钟。保存后可关闭此页。</span></small><button><span data-en="Save settings">保存设置</span></button></footer></form></main>{{template "sync" .Nonce}}</html>
+<footer style="margin-top:18px"><small><span data-en="This page expires in 10 minutes. Close it after saving.">页面有效期 10 分钟。保存后可关闭此页。</span></small><div class="actions"><button type="button" class="secondary" hidden id="back" data-en="Back">上一步</button><button type="button" id="next" hidden disabled data-en="Next · Firefox">下一步 · Firefox</button><button id="save" type="submit"><span id="activeSave" data-en="Save settings">保存设置</span><span id="otherSave" hidden data-en="Save server">保存服务器</span></button></div></footer></form></main>{{template "sync" .Nonce}}<script nonce="{{.Nonce}}">
+(()=>{
+ const $=id=>document.getElementById(id), form=document.querySelector('form')
+ const first={{if .First}}true{{else}}false{{end}}
+ const messages={
+  ok:['SSH 登录和本机 SOCKS5 测试通过。临时隧道已关闭。','SSH login and local SOCKS5 checks passed. The test tunnel is closed.'],
+  checking:['正在测试连接…','Testing the connection…'],
+  picking:['请在系统窗口中选择私钥文件…','Choose a private key in the system dialog…'],
+  picker:['无法打开文件选择器，请手动填写私钥路径。','Could not open the dialog. Enter the key path manually.'],
+  expired:['确认已失效，请重新测试。','Confirmation expired. Test again.'],
+  busy:['已有测试正在进行，请稍后重试。','Another check is running. Try again shortly.'],
+  changed:['主机密钥已更改或被撤销。已停止连接，请联系管理员核实。','Host key changed or revoked. Connection stopped. Check with your administrator.'],
+  manual:['无法自动核对主机密钥。请先用系统 SSH 核对并信任主机，再重试。','Could not verify the host automatically. Verify it with system SSH first, then retry.'],
+  write:['无法写入 ~/.ssh/known_hosts，请检查文件权限。','Cannot update ~/.ssh/known_hosts. Check file permissions.'],
+  auth:['登录失败。检查用户名、私钥和服务器授权。加密私钥需先加载到 SSH Agent。','Login failed. Check the username, key and server authorization. Load encrypted keys into your SSH agent first.'],
+  passwordDenied:['密码登录未完成。检查用户名、密码及服务器是否允许密码登录。','Password login failed or was cancelled. Check the credentials and server password policy.'],
+  permissions:['私钥权限过宽。请限制其他用户对私钥文件的访问，再重试。','SSH rejected the key permissions. Restrict other users’ access to the private key and retry.'],
+  missing:['无法启动系统 OpenSSH 客户端，请检查安装。','Could not launch the system OpenSSH client. Check its installation.'],
+  failed:['连接未通过，请检查服务器地址、SSH 端口和网络。','Connection failed. Check the server address, SSH port and network.'],
+  offline:['页面已失效或请求失败，请从托盘重新打开设置。','Request failed or page expired. Reopen settings from the tray.']
+ }
+ let token='',message,passed=false,busy=false
+ function render(){
+  $('result').hidden=!message
+  $('result').textContent=message?message[document.documentElement.lang==='en'?1:0]:''
+ }
+ new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ function status(code){
+  message=messages[code]
+  $('result').className=code==='ok'?'success':''
+  render()
+ }
+ function reset(){
+  passed=false;token='';$('trust').hidden=true;status('')
+  $('next').disabled=true
+ }
+ function step(second){
+  $('connection').hidden=second
+  $('firefox').hidden=first&&!second
+  $('save').hidden=first&&!second
+  $('back').hidden=!first||!second
+  $('next').hidden=!first||second
+  $('guide').classList.toggle('second',second)
+  $('intro').hidden=second
+  $('summary').hidden=!second
+  if(second)$('summary').textContent=form.elements.host.value
+ }
+ if(first){
+  $('guide').hidden=false
+  $('advanced').hidden=false
+  $('connection').classList.add('simple')
+  if(form.elements.profile.value!=='')form.elements.mode.value='auto'
+  step(false)
+ }
+ $('advanced').onclick=()=>{$('connection').classList.remove('simple');$('advanced').hidden=true}
+ $('next').onclick=()=>{if(passed){step(true);window.scrollTo(0,0);form.elements.profile.focus()}}
+ $('back').onclick=()=>{step(false);window.scrollTo(0,0);form.elements.host.focus()}
+ $('connection').addEventListener('input',reset)
+ $('reject').onclick=reset
+ async function request(action,confirm=false){
+  if(busy)return
+  if(action==='check'&&!form.reportValidity())return
+  const body=action==='browse'?new URLSearchParams():new URLSearchParams(new FormData(form))
+  if(confirm)body.set('token',token)
+  reset()
+  busy=true
+  const controls=form.querySelectorAll('input,select,button')
+  controls.forEach(node=>node.disabled=true)
+  status(action==='browse'?'picking':'checking')
+  try{
+   const response=await fetch(location.pathname+'/'+action,{method:'POST',body})
+   if(!response.ok)throw Error()
+   const data=await response.json()
+   if(data.Status==='picked'){
+    if(data.Path){form.elements.key.value=data.Path;dirty=true}
+    status('')
+   }else if(data.Status==='confirm'){
+    token=data.Token
+    $('target').textContent=data.Host
+    $('fingerprint').textContent=data.Fingerprint
+    status('');$('trust').hidden=false
+    $('trust').scrollIntoView({block:'nearest'})
+   }else if(data.Status==='invalid'){
+    $('connection').classList.remove('simple');$('advanced').hidden=true
+    message=[data.ZH,data.EN];render()
+   }else{
+    passed=data.Status==='ok'
+    status(data.Status)
+   }
+  }catch{status('offline')}
+  finally{
+   busy=false;controls.forEach(node=>node.disabled=false)
+   if($('addServer'))$('addServer').disabled=!$('serverID').value
+   switchAuth()
+   $('next').disabled=!passed
+   if(passed&&first){$('next').focus()}
+  }
+ }
+ const auth=$('auth')
+ function switchAuth(){
+  const password=auth.value==='password'
+  $('keys').hidden=password
+  $('passwordInfo').hidden=!password
+  form.elements.user.required=password
+  $('key').disabled=password
+ }
+ auth.addEventListener('change',()=>{switchAuth();reset()})
+ switchAuth()
+ let health,examining=false
+ function drawHealth(){
+  if(!health)return
+  const h=health
+  const tr=(zh,en)=>document.documentElement.lang==='en'?en:zh
+  const lines=[]
+  if(h.Missing.length)lines.push(tr('未在标准位置找到，请检查安装 · ','Check installation or nonstandard paths for ')+h.Missing.join(', '))
+  else lines.push(tr('已找到 OpenSSH、ssh-keyscan、curl 和 Firefox。','OpenSSH, ssh-keyscan, curl and Firefox found.'))
+  if(!h.Profiles)lines.push(tr('未找到 Firefox 配置。先启动一次 Firefox，再重新打开设置。','No Firefox profile. Launch Firefox once and reopen Settings.'))
+  if(h.Outcome==='stale')lines.push(tr('服务器列表已更新，请重新打开设置。','Server list changed. Reopen settings.'))
+  else if(h.Outcome==='busy')lines.push(tr('正在连接或保存，请稍后重试。','Connection or save in progress. Try again shortly.'))
+  else if(h.Active)lines.push(tr('代理运行中，请先关闭再修复。','Stop the proxy before repairing.'))
+  else if(!h.Suggest)lines.push(tr('找不到可用的本机端口。','No available local port.'))
+  else if(h.Suggest!==h.Port)lines.push(tr('端口不可用，建议更换。','Port unavailable. Choose a free port.'))
+  else lines.push(tr('本机端口可用。','Local port available.'))
+  if(h.Conflict)lines.push(tr('发现自定义或不兼容的 Firefox 文件，已保留。','Custom or incompatible Firefox files preserved.'))
+  else if(h.NeedsPAC)lines.push(tr('已托管的 Firefox 配置需要同步。','Managed Firefox settings need synchronization.'))
+  if(h.Outcome==='fixed')lines.push(tr('已修复。请完全退出 Firefox 再重新打开。','Repaired. Quit and reopen Firefox.'))
+  if(h.Outcome==='error')lines.push(tr('修复未完成，请检查文件权限和配置。','Repair incomplete. Check file permissions and configuration.'))
+  const issue=h.Conflict||h.NeedsPAC||h.Missing.length||!h.Profiles||!h.Suggest||h.Port!==h.Suggest||h.Outcome==='error'
+  $('healthState').textContent=issue?tr('需要检查','Review needed'):tr('检查完成','Checked')
+  $('healthState').className=issue?'warn':''
+  $('healthText').textContent=lines.join('\n')
+  $('repair').hidden=!(h.Saved&&!h.Active&&!h.Conflict&&h.Suggest&&(h.Port!==h.Suggest||h.NeedsPAC))
+  $('repairHint').hidden=$('repair').hidden
+  if(issue||h.Outcome)$('health').open=true
+ }
+ new MutationObserver(drawHealth).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ async function inspect(action){
+  if(examining||busy)return
+  examining=true
+  const port=form.elements.port
+  for(const id of ['diagnose','repair','freePort'])$(id).disabled=true
+  try{
+   const response=await fetch(location.pathname+'/'+action,{method:'POST',body:new URLSearchParams({port:port.value,revision:$('revision').value})})
+   if(!response.ok)throw Error()
+   const data=await response.json()
+   if(action==='port'){
+    if(!data)throw Error()
+    port.value=data;dirty=true;reset()
+    port.focus()
+   }else{
+    health=data
+    if(data.Outcome==='fixed'){port.value=data.Port;if(entries.length)entries[0].Port=data.Port;if(data.Revision)$('revision').value=data.Revision;reset()}
+    drawHealth()
+   }
+  }catch{
+   $('health').open=true
+   $('healthText').textContent=messages.offline[document.documentElement.lang==='en'?1:0]
+  }finally{
+   examining=false
+   for(const id of ['diagnose','repair','freePort'])$(id).disabled=false
+  }
+ }
+ $('diagnose').onclick=()=>inspect('diagnose')
+ $('repair').onclick=()=>inspect('repair')
+ $('freePort').onclick=()=>inspect('port')
+ inspect('diagnose')
+ const entries={{.Entries}}||[]
+ const activeID=$('serverID').value
+ const list=$('serverList')
+ let dirty=false,changing=false,notice
+ const alternate=()=>$('serverID').value!==activeID
+ const chooseText=(zh,en)=>document.documentElement.lang==='en'?en:zh
+ function serverNotice(pair){
+  notice=pair
+  if(!$('serverMessage'))return
+  $('serverMessage').hidden=!pair
+  if(pair)$('serverMessage').textContent=chooseText(...pair)
+ }
+ new MutationObserver(()=>serverNotice(notice)).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+ function allowDiscard(){
+  return !dirty||window.confirm(chooseText('放弃尚未保存的修改？','Discard unsaved edits?'))
+ }
+ function selectServer(id){
+  const item=entries.find(e=>e.ID===id)
+  if(id&&!item)return
+  const value=item||{}
+  const f=form.elements
+  list.value=id
+  $('serverID').value=id
+  $('serverName').value=value.Name||''
+  f.host.value=value.Host||''
+  f.user.value=value.User||''
+  f.ssh.value=value.SSHPort||''
+  f.key.value=value.Key||''
+  f.expected.value=value.Expected||''
+  f.tunnels.value=item?(value.Tunnels||1):4
+  f.cc.value=value.CC||''
+  f.auth.value=value.Password?'password':'key'
+  f.port.value=entries[0].Port
+  f.mode.value=''
+  const other=alternate()
+  $('serverActions').hidden=!other
+  $('useServer').hidden=!item
+  $('deleteServer').hidden=!item
+  $('firefox').hidden=other
+  $('localPort').hidden=other
+  $('activeSave').hidden=other
+  $('otherSave').hidden=!other
+  $('addServer').disabled=!item
+  dirty=false
+  switchAuth()
+  reset()
+  serverNotice(null)
+  if(!item)$('serverName').focus()
+ }
+ async function manage(op){
+  if(busy||changing||!alternate()||examining)return
+  if(op==='store'&&!form.reportValidity())return
+  const entry=entries.find(e=>e.ID===$('serverID').value)
+  if(op==='switch'&&!allowDiscard())return
+  if(op==='delete'&&(!entry||!window.confirm(chooseText('删除备用服务器“'+entry.Name+'”？私钥文件会保留。','Delete “'+entry.Name+'”? The private key file will be kept.'))))return
+  const body=new URLSearchParams(new FormData(form))
+  body.set('operation',op)
+  changing=true
+  form.inert=true
+  try{
+   const response=await fetch(location.pathname+'/servers',{method:'POST',body})
+   if(!response.ok)throw Error()
+   const data=await response.json()
+   if(!data.ID){
+    serverNotice([data.ZH,data.EN])
+    $('serverPanel').scrollIntoView({block:'start'})
+    return
+   }
+   dirty=false
+   location.replace(location.pathname+'?done='+op+'#'+encodeURIComponent(data.ID))
+  }catch{serverNotice(messages.offline)}
+  finally{changing=false;form.inert=false}
+ }
+ if(!first&&list&&entries.length){
+  const selected=location.hash.slice(1)
+  const op=new URLSearchParams(location.search).get('done')
+  if(op&&entries.some(e=>e.ID===selected)){
+   selectServer(selected)
+   if(['store','switch','delete'].includes(op))serverNotice({store:['已保存备用服务器。','Saved as a secondary server.'],switch:['已切换。请从托盘开启代理。','Server selected. Start the proxy from the tray.'],delete:['已删除备用服务器。','Server removed.']}[op])
+   history.replaceState(null,'',location.pathname)
+  }
+  list.onchange=()=>{if(allowDiscard())selectServer(list.value);else list.value=$('serverID').value}
+  $('addServer').onclick=()=>{if(allowDiscard())selectServer('')}
+  $('returnServer').onclick=()=>{if(allowDiscard())selectServer(activeID)}
+  $('useServer').onclick=()=>manage('switch')
+  $('deleteServer').onclick=()=>manage('delete')
+  form.addEventListener('input',event=>{if(event.target!==list)dirty=true})
+ }
+ $('browse').onclick=()=>request('browse')
+ $('check').onclick=()=>request('check')
+ $('approve').onclick=()=>request('check',true)
+ form.onsubmit=e=>{
+  if(alternate()){e.preventDefault();manage('store');return}
+  if(busy||first&&!$('connection').hidden){e.preventDefault();if(!busy)$('check').click()}
+ }
+})()
+</script>
+</html>

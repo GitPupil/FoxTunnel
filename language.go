@@ -140,6 +140,15 @@ func english(s string) string {
 }
 
 var translations = map[string]string{
+	"服务器列表格式错误":          "Server list is invalid. Check your configuration file.",
+	"请缩短服务器名称并移除控制字符":    "Shorten the server name and remove control characters.",
+	"服务器名称已存在，请换一个名称":    "That server name is already in use. Choose another name.",
+	"服务器列表已更新，请重新打开设置":   "Server list changed. Reopen settings.",
+	"请先切换到其他服务器":         "Switch to a different server first.",
+	"请先关闭代理再切换服务器":       "Stop the proxy before switching servers.",
+	"无法保存服务器列表":          "Could not save the server list.",
+	"取消":                 "Cancel",
+	"密码登录需要用户名，请勿同时指定私钥": "Enter a username and leave the private key blank for password login.",
 	"好": "OK", "标准": "Standard", "均衡": "Balanced", "高速": "High speed", "自定义": "Custom",
 	"未知界面语言": "Unknown interface language", "未知拥塞控制模式": "Unknown congestion control mode",
 	"隧道数量必须为 1 至 16":              "Use between 1 and 16 tunnels.",

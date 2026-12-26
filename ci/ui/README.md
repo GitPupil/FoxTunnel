@@ -4,9 +4,9 @@ In the private repository, open **Actions → FoxTunnel desktop UI → Run workf
 This workflow has no push, pull request, build or release trigger. It uses read-only
 repository permissions. The existing build does not depend on it.
 
-Each runner saves four full-page screenshots, results.json and test-report.html in
+Each runner saves eight full-page screenshots, results.json and test-report.html in
 FoxTunnel-UI-Windows or FoxTunnel-UI-macOS for 14 days. Extract the artifact before
-opening the HTML file. The screenshots show the settings and monitor pages. No desktop
+opening the HTML file. The screenshots show settings, monitor, server management and first-run pages. No desktop
 or personal profiles are captured.
 
 - A temporary source copy adds test hooks to the real tray callbacks. Win32 tests read
@@ -18,7 +18,7 @@ or personal profiles are captured.
   switching. The browser uses a separate temporary profile and deterministic monitor
   data. Saving a congestion algorithm does not change any server.
 - Playwright exercises the loopback settings and dashboard, including bilingual labels,
-  unsaved inputs, the disclosure and configuration persistence. test_switch.py checks
+  server creation, renaming, switching, deletion, the wizard with simulated dialog and SSH responses, unsaved inputs, the disclosure and configuration persistence. test_switch.py checks
   Firefox PAC routing using a temporary loopback port assigned by the OS.
 - No GitHub release files are changed. This does not validate Gatekeeper, notarization,
   real SSH performance or the physical desktop appearance of the tray icon.

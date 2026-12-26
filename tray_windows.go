@@ -29,7 +29,7 @@ func hide(c *exec.Cmd) {
 }
 func tool(s string) string {
 	p := filepath.Join(os.Getenv("SystemRoot"), "System32")
-	if s == "ssh" {
+	if s == "ssh" || s == "ssh-keyscan" {
 		p = filepath.Join(p, "OpenSSH")
 	}
 	return filepath.Join(p, s+".exe")

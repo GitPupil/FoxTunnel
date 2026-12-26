@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import socket
 import subprocess
 import sys
 import tempfile
@@ -66,10 +67,21 @@ def browser_test(exe, work):
             cc = settings.locator('[name=cc]')
             lang = settings.locator("#ui-language")
             other = monitor.locator("#ui-language")
-            button = settings.locator("button")
+            button = settings.locator("#save")
+            expect(settings.locator("#healthText")).to_contain_text("Firefox")
+            settings.locator("#auth").select_option("password")
+            expect(settings.locator("#keys")).to_be_hidden()
+            expect(settings.locator("#passwordInfo")).to_be_visible()
+            expect(settings.locator('input[type=password]')).to_have_count(0)
+            settings.locator("#auth").select_option("key")
+            expect(settings.locator("#key")).to_be_visible()
+            settings.locator("#port").fill("1080")
+            old_port = settings.locator("#port").input_value()
+            settings.locator("#freePort").click()
+            expect(settings.locator("#port")).not_to_have_value(old_port)
             host.fill("research.example.com")
             count.select_option("8")
-            settings.locator("summary").click()
+            settings.locator(".usage summary").click()
             expect(settings.locator(".terms h3")).to_have_count(12)
             for code, suffix, title, online, source in [
                 ("zh-CN", "zh", "保存设置", "在线", lang),
@@ -78,7 +90,7 @@ def browser_test(exe, work):
                 source.select_option(code)
                 for page in [settings, monitor]:
                     expect(page.locator("html")).to_have_attribute("lang", code)
-                expect(button).to_have_text(title)
+                expect(settings.locator("#activeSave")).to_have_text(title)
                 expect(monitor.locator("tbody tr")).to_have_count(4)
                 expect(monitor.locator("tbody b").first).to_have_text(online)
                 expect(monitor.locator("#Online")).to_have_text("3 / 4")
@@ -87,8 +99,8 @@ def browser_test(exe, work):
                 expect(lang).to_have_value(code)
                 expect(other).to_have_value(code)
                 if suffix == "zh":
-                    expect(settings.locator("details")).to_have_attribute("open", "")
-                    settings.locator("summary").click()
+                    expect(settings.locator(".usage details")).to_have_attribute("open", "")
+                    settings.locator(".usage summary").click()
                 for page, name in [(settings, "settings"), (monitor, "monitor")]:
                     page.evaluate("document.activeElement.blur()")
                     page.evaluate("document.fonts.ready")
@@ -106,6 +118,112 @@ def browser_test(exe, work):
                 config = json.loads((work / "profile/FoxTunnel/connection.json").read_bytes())
                 assert config["Tunnels"] == int(tunnels) and config.get("CC", "") == algorithm
             details.append("PASS saved 1/4/8/16 tunnels and default/CUBIC/BBR without remote changes")
+            # An inactive server must never change the active host or Firefox.
+            config_path = work / "profile/FoxTunnel/connection.json"
+            old = json.loads(config_path.read_bytes())
+            server = settings.locator("#serverList")
+            name = settings.locator("#serverName")
+            settings.locator("#addServer").click()
+            expect(settings.locator("#firefox")).to_be_hidden()
+            name.fill("Lab A")
+            host.fill("lab.example.com")
+            settings.locator("[name=user]").fill("researcher")
+            settings.locator("#auth").select_option("password")
+            count.select_option("8")
+            cc.select_option("cubic")
+            with settings.expect_navigation():
+                button.click()
+            expect(settings.locator("#serverMessage")).to_contain_text("Saved")
+            expect(name).to_have_value("Lab A")
+            book = json.loads(config_path.read_bytes())
+            assert book["Host"] == old["Host"]
+            assert book["Others"][0]["Password"] and not book["Others"][0]["Key"]
+            name.fill("Research lab")
+            with settings.expect_navigation():
+                button.click()
+            expect(name).to_have_value("Research lab")
+            for mode, suffix in [("zh-CN", "zh"), ("en", "en")]:
+                lang.select_option(mode)
+                expect(settings.locator("html")).to_have_attribute("lang", mode)
+                expect(name).to_have_value("Research lab")
+                settings.evaluate("document.activeElement.blur()")
+                settings.screenshot(path=OUT / f"servers-{suffix}.png", full_page=True)
+            with settings.expect_navigation():
+                settings.locator("#useServer").click()
+            expect(settings.locator("#currentName")).to_have_text("Research lab")
+            expect(host).to_have_value("lab.example.com")
+            expect(count).to_have_value("8")
+            expect(cc).to_have_value("cubic")
+            assert json.loads(config_path.read_bytes())["Port"] == old["Port"]
+            server.select_option(old["ID"])
+            expect(host).to_have_value(old["Host"])
+            expect(settings.locator("#auth")).to_have_value("key")
+            with settings.expect_navigation():
+                settings.locator("#useServer").click()
+            server.select_option(label="Research lab")
+            settings.once("dialog", lambda dialog: dialog.accept())
+            with settings.expect_navigation():
+                settings.locator("#deleteServer").click()
+            expect(settings.locator("#serverMessage")).to_contain_text("removed")
+            assert not json.loads(config_path.read_bytes()).get("Others")
+            details.append("PASS server creation, rename, selection, shared port and deletion")
+            # Simulate first launch only inside the disposable profile.
+            config_path = work / "profile/FoxTunnel/connection.json"
+            config_path.unlink()
+            settings.goto(settings.url)
+            expect(settings.locator("#guide")).to_be_visible()
+            expect(settings.locator("#next")).to_be_disabled()
+            expect(count).to_have_value("4")
+            host.fill("demo.example.org")
+            settings.screenshot(path=OUT / "wizard-en.png", full_page=True)
+            settings.route("**/browse", lambda route: route.fulfill(json={
+                "Status": "picked", "Path": "/demo/key with spaces"}))
+            settings.locator("#browse").click()
+            expect(settings.locator("#key")).to_have_value("/demo/key with spaces")
+            settings.locator("#key").fill("")
+            def check_request(route):
+                approved = "token=test-only" in route.request.post_data
+                route.fulfill(json={"Status": "ok"} if approved else {
+                    "Status": "confirm", "Token": "test-only",
+                    "Host": "demo.example.org", "Fingerprint": "SHA256:example"})
+            settings.route("**/check", check_request)
+            settings.locator("#check").click()
+            expect(settings.locator("#fingerprint")).to_have_text("SHA256:example")
+            lang.select_option("zh-CN")
+            expect(settings.locator("#approve")).to_contain_text("指纹一致")
+            settings.screenshot(path=OUT / "wizard-zh.png", full_page=True)
+            settings.locator("#reject").click()
+            expect(settings.locator("#trust")).to_be_hidden()
+            assert not config_path.exists()
+            settings.locator("#check").click()
+            settings.locator("#approve").click()
+            settings.locator("#next").click()
+            expect(settings.locator("[name=mode]")).to_have_value("auto")
+            settings.locator("#back").click()
+            host.fill("another.example.org")
+            expect(settings.locator("#next")).to_be_disabled()
+            settings.locator("#check").click()
+            settings.locator("#approve").click()
+            settings.locator("#next").click()
+            with settings.expect_navigation():
+                button.click()
+            expect(settings.locator("#guide")).to_be_hidden()
+            expect(host).to_have_value("another.example.org")
+            assert json.loads(config_path.read_bytes())["Tunnels"] == 4
+            pac_file = next(work.rglob("FoxTunnel.pac"))
+            saved = json.loads(config_path.read_bytes())
+            with socket.socket() as occupied:
+                occupied.bind(("127.0.0.1", saved["Port"]))
+                occupied.listen()
+                pac_file.unlink()
+                settings.goto(settings.url)
+                settings.locator("#repair").click()
+                expect(settings.locator("#healthText")).to_contain_text("已修复")
+                updated = json.loads(config_path.read_bytes())
+                assert updated["Port"] != saved["Port"]
+                assert f":{updated['Port']};" in pac_file.read_text()
+            details.append("PASS local diagnostics, authentication choices, busy port and missing PAC repair")
+            details.append("PASS first-run wizard with simulated picker and SSH responses")
             lang.select_option("auto")
             expect(other).to_have_value("auto")
             assert not errors, errors
@@ -151,7 +269,7 @@ def report():
 
 def run():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in ("settings-zh", "settings-en", "monitor-zh", "monitor-en"):
+    for name in ("settings-zh", "settings-en", "monitor-zh", "monitor-en", "wizard-en", "wizard-zh", "servers-en", "servers-zh"):
         (OUT / (name+".png")).unlink(missing_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)

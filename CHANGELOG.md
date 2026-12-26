@@ -1,5 +1,20 @@
 # FoxTunnel · Changelog
 
+## v2.5.0-rc.3 · 本地候选版 / Local candidate
+
+- 支持多台服务器的新增、编辑、重命名、选择和删除。保留原连接配置，共用本机端口。切换前请关闭代理。
+- Manage multiple saved servers with a shared local port. Existing settings load automatically. Stop the proxy before switching.
+
+## v2.5.0-rc.2 · 本地候选版 / Local candidate
+
+- 支持会话密码登录、缺失组件检测、自动选择本机端口和修复已托管的 Firefox 配置。
+- Adds session-only password login, dependency checks, automatic local port selection and repair of managed Firefox files.
+
+## v2.5.0-rc.1 · 本地候选版 / Local candidate
+
+- 首次使用向导、私钥文件选择器、SSH 登录与本机 SOCKS5 测试，以及首次连接主机指纹确认。
+- First-run wizard, native private key picker, SSH login and local SOCKS5 test, and confirmation of new host fingerprints.
+
 ## v2.4.0 · 正式版 / Stable
 
 - 支持中英文即时切换和语言偏好保存。新增双平台界面回归测试、示例截图与故障排查说明。FoxTunnel 禁用 SSH 的 LocalCommand，依赖此选项的用户请先检查 SSH 配置。

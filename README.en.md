@@ -12,7 +12,7 @@ FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser ext
 
 > **Automatic mode allows direct connections.** When the proxy stops or SSH fails, Firefox may use the local network and reveal your normal public IP. An unexpected exit IP triggers a warning only. Avoid automatic mode if direct connections must be blocked.
 
-## Download v2.4.0 · Stable
+## Previous stable release v2.4.0 (without the wizard)
 
 Switch languages while connected, balance new connections across 1–16 tunnels and check live traffic from the menu. This release disables SSH `LocalCommand` for FoxTunnel sessions.
 
@@ -47,15 +47,27 @@ FoxTunnel saves the choice in `language.txt` next to the connection file. No for
 ## Set up Firefox
 
 1. Use an authorized SSH server that permits dynamic forwarding. Install OpenSSH, curl and Firefox. Start Firefox once to create a profile.
-2. Test SSH with your own details, for example `ssh tunnel@ssh.example.com`. Verify the server fingerprint independently. Use a dedicated unprivileged account and a key or SSH agent that can authenticate noninteractively.
-3. Extract and run `FoxTunnel.exe` on Windows. On Mac, move `FoxTunnel.app` to Applications and launch it. The local settings page opens on first use. To reopen it, select **Connection and Firefox settings**.
-4. Enter a hostname or SSH alias. Leave username, SSH port and key path blank to use your SSH defaults. Enter a key path only, never the private key contents. The local SOCKS5 port defaults to `1080`.
-5. Choose the intended Firefox profile. Under **Action on save**, select **Enable automatic switching**, then **Save settings**. Fully quit and reopen Firefox once. The default **Keep current settings** leaves browser settings unchanged.
+2. Launch the local v2.5.0-rc.3 build. Open `FoxTunnel.exe` on Windows or move `FoxTunnel.app` to Applications on Mac. First launch opens a wizard. Existing users can test from **Connection and Firefox settings**.
+3. Choose a private key or SSH defaults for aliases and agents. For **SSH password**, enter the real hostname or IP, port (default 22) and username. Password mode skips SSH configuration files and requires the server to allow password authentication. Use the native prompt for testing and again when starting the proxy. Tunnels share the password for that session only. The wizard starts with four tunnels and selects a free local port if 1080 is busy.
+4. Click **Test connection**. Compare any new SHA-256 host fingerprint independently with the server console or administrator. Confirm only an exact match. Confirmation appends the host key to `~/.ssh/known_hosts` even if authentication later fails. For jump hosts or unsupported SSH setups, verify using system SSH first. The test checks login and a temporary local SOCKS5 listener. It does not verify external forwarding or exit IP.
+5. Select **Next · Firefox**. Verify the profile and action before saving. Automatic switching is preselected when a profile exists. Select **Keep current settings** to skip browser changes. After changing the proxy mode, fully quit and restart Firefox once.
 6. Select **Start proxy** (connect). Use **Check exit IP in Firefox** to check the browser exit IP. Select **Stop proxy** (disconnect) and reload the same page to check the direct route. Existing connections may need to be reopened.
+
+![First-run wizard with example data](docs/images/wizard-en.png)
 
 ![FoxTunnel settings page with example data](docs/images/settings-en.png)
 
 The example hostname and IP are placeholders. The local settings page expires after ten minutes.
+
+## Manage servers
+
+1. In **Connection and Firefox settings**, choose **Add server** and give it a unique name. Enter the address and login method, test the connection and choose **Save server**. This leaves the current connection unchanged.
+2. Choose a server in the list to edit its details. To connect to it, stop the proxy, select **Use this server**, then **Start proxy** from the tray. The tray shows the selected name. That choice persists after quitting.
+3. A secondary server can be deleted after confirmation. Switch to a different server before deleting the current one. Deletion keeps the key file and SSH trust record.
+
+Each entry retains its own SSH details, expected IP, tunnel count and congestion mode. All share the same local SOCKS5 port and Firefox settings. Only one server is selected at a time. Secrets are never copied between entries. Back up `connection.json` before downgrading. Older builds may discard secondary entries on save.
+
+![Managing a secondary server](docs/images/servers-en.png)
 
 ## Load balancing
 
@@ -98,6 +110,8 @@ Quit AliyunTray before launching FoxTunnel. Without a new configuration, FoxTunn
 Automatic mode manages `user.js` and `FoxTunnel.pac` in the selected Firefox profile. The app refuses to overwrite unrelated user.js files. To uninstall, locate the root directory via `about:profiles`, quit both apps and back up the profile. Move aside only files created by FoxTunnel or its predecessor (including legacy `AliyunTray.pac` if applicable). Reopen Firefox, restore your previous network settings and remove the application and its configuration directory as needed.
 
 ## Troubleshooting
+
+**Local diagnostics** checks standard locations for OpenSSH, ssh-keyscan, curl, Firefox and the system dialog tool. It checks Firefox profiles and the saved port. With the proxy stopped, **Repair saved settings** replaces an occupied port and synchronizes managed Firefox files. Restart Firefox afterwards. Custom files stay untouched. Install missing software separately. Use **Auto-select** in advanced settings to choose a port before saving.
 
 **Firefox still uses the direct route.** Check the selected profile in `about:profiles`, restart Firefox after applying the settings and open a new connection. Automatic mode permits direct traffic when the proxy is unavailable.
 
