@@ -24,22 +24,22 @@ On first launch or upgrade, review **Privacy & acceptable use** and the [privacy
 
 To stop web access when disconnected, choose **Block direct fallback**, save and fully restart Firefox. This covers web requests following the selected profile’s proxy rules, with loopback access retained. It cannot block other apps, WebRTC or browser traffic bypassing the proxy. Choose automatic switching and restart Firefox to revert.
 
-## Download v2.6.0-rc.1 prerelease
+## Download v2.6.0 stable release
 
-This build is for testing. After upgrading, third-party IP checks default to off. Automatic switching still allows direct connections. The [stable v2.4.0 release](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.4.0) predates the setup wizard and new privacy controls.
+Upgrading from v2.4.0 adds guided setup, multiple server profiles and local diagnostics. Third-party IP checks default to off. Automatic switching still allows direct connections. To stop web access on disconnect, select **Block direct fallback** and fully restart Firefox.
 
-[Release notes](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.0-rc.1) · [SHA-256 checksums](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0-rc.1/FoxTunnel-SHA256SUMS.txt)
+[Release notes](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.0) · [SHA-256 checksums](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-SHA256SUMS.txt)
 
 Download the archive for your platform from the release links below. Each package includes both English and Simplified Chinese. To upgrade, quit the old app before extracting and running this build. FoxTunnel keeps your connection settings and initially follows your system language.
 
 | Platform | Archive | Verification |
 | --- | --- | --- |
-| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0-rc.1/FoxTunnel-Windows-x64.zip) | Tested on Windows |
-| macOS 13+, Intel and Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0-rc.1/FoxTunnel-macOS-Universal.zip) | Automated macOS UI checks passed |
+| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-Windows-x64.zip) | Tested on Windows |
+| macOS 13+, Intel and Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-macOS-Universal.zip) | Automated macOS UI checks passed |
 
-[Mac installation and SSH tests](https://github.com/GitPupil/FoxTunnel/actions/runs/51946635742) passed on Intel and Apple Silicon macOS 15 runners. Both installed the archive from this release, authenticated to temporary local SSH servers with keys and the native password dialog, and verified SOCKS5 forwarding and Firefox routing. Code signature and Gatekeeper checks failed on both architectures. macOS may block first launch after a browser download.
+[Mac installation and SSH tests](https://github.com/GitPupil/FoxTunnel/actions/workflows/macos-integration.yml) check the release archive, key and password authentication, SOCKS5 forwarding and Firefox routing on Intel and Apple Silicon runners with temporary SSH servers.
 
-Neither app carries a publisher signature. The Mac app has not been notarized by Apple. Before extracting, run the command for your platform in the download folder and compare the result with the matching entry in the checksum file.
+Neither app carries a publisher signature. The Mac app has not been notarized by Apple and macOS may block first launch. Before extracting, run the command for your platform in the download folder and compare the result with the matching entry in the checksum file.
 
 - Windows PowerShell　`Get-FileHash .\FoxTunnel-Windows-x64.zip -Algorithm SHA256`
 - macOS Terminal　`shasum -a 256 FoxTunnel-macOS-Universal.zip`
@@ -61,7 +61,7 @@ FoxTunnel saves the choice in `language.txt` next to the connection file. No for
 ## Set up Firefox
 
 1. Use an authorized SSH server that permits dynamic forwarding. Install OpenSSH, curl and Firefox. Start Firefox once to create a profile.
-2. Extract the v2.6.0-rc.1 archive. Open `FoxTunnel.exe` on Windows or move `FoxTunnel.app` to Applications on Mac. First launch opens a wizard. Existing users can test from **Connection and Firefox settings**.
+2. Extract the v2.6.0 archive. Open `FoxTunnel.exe` on Windows or move `FoxTunnel.app` to Applications on Mac. First launch opens a wizard. Existing users can test from **Connection and Firefox settings**.
 3. Choose a private key or SSH defaults for aliases and agents. For **SSH password**, enter the real hostname or IP, port (default 22) and username. Password mode skips SSH configuration files and requires the server to allow password authentication. Use the native prompt for testing and again when starting the proxy. Tunnels share the password for that session only. The wizard starts with four tunnels and selects a free local port if 1080 is busy.
 4. Click **Test connection**. Compare any new SHA-256 host fingerprint independently with the server console or administrator. Confirm only an exact match. Confirmation appends the host key to `~/.ssh/known_hosts` even if authentication later fails. For jump hosts or unsupported SSH setups, verify using system SSH first. The test checks login and a temporary local SOCKS5 listener. It does not verify external forwarding or exit IP.
 5. Select **Next · Firefox**. Verify the profile and action before saving. Automatic switching is preselected when a profile exists. Select **Keep current settings** to skip browser changes. After changing the proxy mode, fully quit and restart Firefox once.

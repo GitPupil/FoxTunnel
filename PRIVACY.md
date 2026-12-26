@@ -1,6 +1,6 @@
 # FoxTunnel 隐私政策
 
-适用于 Windows 和 macOS 的 FoxTunnel 2.6.0 候选版。维护者为 GitPupil。本文说明从本项目取得的客户端行为。第三方修改版、服务器运营者和浏览器有各自的数据处理方式。
+适用于 Windows 和 macOS 的 FoxTunnel 2.6.0 正式版。维护者为 GitPupil。本文说明从本项目取得的客户端行为。第三方修改版、服务器运营者和浏览器有各自的数据处理方式。
 
 ## 本机数据
 
@@ -30,7 +30,7 @@ Windows 使用 %APPDATA%\FoxTunnel，Mac 使用 ~/Library/Application Support/Fo
 
 # FoxTunnel Privacy Policy
 
-This notice covers the FoxTunnel 2.6.0 candidate for Windows and macOS maintained by GitPupil. Modified distributions, server operators and browsers have their own practices.
+This notice covers FoxTunnel 2.6.0 for Windows and macOS maintained by GitPupil. Modified distributions, server operators and browsers have their own practices.
 
 ## Local data
 

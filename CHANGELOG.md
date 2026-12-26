@@ -1,5 +1,19 @@
 # FoxTunnel · Changelog
 
+## [v2.6.0](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.0) · 正式版 / Stable
+
+### 简体中文
+
+- 沿用 v2.6.0-rc.1 的应用功能。相比 v2.4.0，新增 SSH 连接向导、主机指纹核对、多服务器管理、本机诊断及端口修复。
+- 首次使用提供中英文隐私政策和联网说明。第三方出口 IP 查询默认关闭，可选仅手动或自动及手动。关闭查询时不核对预期出口。
+- Firefox 可选择禁止直连回退。仅覆盖所选配置中遵循代理规则的网页请求，保留本机回环访问。保存后完全重启 Firefox。
+
+### English
+
+- Promotes the v2.6.0-rc.1 feature set. Since v2.4.0, FoxTunnel adds guided SSH setup, host fingerprint verification, multiple saved servers, local diagnostics and port repair.
+- The bilingual first-run notice explains privacy and network requests. Third-party exit IP checks default to off, with manual and automatic options. No expected IP comparison occurs while checks are off.
+- Firefox can block direct fallback for web requests following the selected profile’s proxy rules. Loopback stays available. Fully restart Firefox after saving.
+
 ## [v2.6.0-rc.1](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.0-rc.1) · 预发布版 / Prerelease
 
 - 新增中英文隐私政策、首次使用告知和网络请求说明。第三方出口查询默认关闭，可选仅手动或自动及手动。Firefox 新增禁止直连回退选项。
