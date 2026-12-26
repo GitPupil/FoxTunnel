@@ -112,6 +112,8 @@ func (c Config) args() []string {
 }
 func (c Config) sshArgs(prefix []string) []string {
 	a := append(prefix, "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes", "-o", "ExitOnForwardFailure=yes", "-o", "ConnectTimeout=15", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=3", "-o", "ControlMaster=no", "-o", "ControlPath=none", "-o", "ForkAfterAuthentication=no")
+	// Do not run per-login desktop commands for each tunnel or reconnect.
+	a = append(a, "-o", "PermitLocalCommand=no")
 	if c.User != "" {
 		a = append(a, "-l", c.User)
 	}

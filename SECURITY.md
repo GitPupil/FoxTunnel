@@ -8,6 +8,12 @@
 - 建立隧道和刷新出口时，程序通过代理向 api.ipify.org 查询公网 IP，失败时尝试 checkip.amazonaws.com。浏览器检测会打开 checkip.amazonaws.com，该服务将看到本次访问的出口地址。预期 IP 不符只会提示，不会阻断请求。
 - 如发现安全问题，请优先使用仓库 Security 页的私密报告入口（如已启用）。若入口不可用，请仅公开请求私密联系方式，避免发布敏感细节。
 
+### 运行与维护
+
+- FoxTunnel 在所有 SSH 会话中禁用 `LocalCommand`。仍会读取本机 SSH 配置，包括跳板机及 `ProxyCommand` 等设置。仅使用可信配置。不要把私钥内容粘贴到设置页。
+- 默认拥塞模式无需更改服务器。指定 BBR 或 CUBIC 会临时影响服务器的新连接，异常终止后请核对原值。只在自己管理且允许变更的服务器上使用。
+- 发现异常时先停止敏感浏览活动，退出 FoxTunnel，核对 Firefox 配置、端口和服务器登录记录。如怀疑私钥泄露，请从服务器撤销对应公钥并更换密钥。反馈问题时仅提供版本、平台和脱敏后的错误信息。
+
 ## English
 
 **Automatic mode can fall back to a direct connection.** Sites may see your normal public IP if SSH stops or the proxy becomes unreachable. Existing connections may keep their original route. Do not rely on automatic mode when direct traffic must be blocked.
@@ -17,3 +23,9 @@ Use an authorized server and a dedicated unprivileged account. Verify the host f
 Keep connection files, settings URLs, screenshots with real values, private keys and raw logs private. Settings use a random loopback URL that expires after ten minutes. On connect and refresh, FoxTunnel checks api.ipify.org through SOCKS and falls back to checkip.amazonaws.com. The browser check opens checkip.amazonaws.com and exposes the current route's public IP to that service. An IP mismatch only triggers a warning.
 
 Use private vulnerability reporting under Security when enabled. Otherwise request a private contact without disclosing sensitive details in a public issue.
+
+### Operations
+
+- FoxTunnel disables SSH `LocalCommand` in every session. SSH still reads local settings such as jump hosts and `ProxyCommand`. Use only trusted configuration. Never paste private key material into Settings.
+- Server default leaves the host unchanged. BBR and CUBIC can temporarily affect new connections across the host. Use them only on servers you administer with approval. Check the original setting after an abnormal exit.
+- If something looks wrong, stop sensitive browsing, quit FoxTunnel and review Firefox settings, local ports and server sign-ins. Revoke the corresponding public key and rotate credentials if you suspect key exposure. Share only version, platform and redacted errors in reports.

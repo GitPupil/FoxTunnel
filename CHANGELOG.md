@@ -1,5 +1,10 @@
 # FoxTunnel · Changelog
 
+## v2.4.0 · 正式版 / Stable
+
+- 支持中英文即时切换和语言偏好保存。新增双平台界面回归测试、示例截图与故障排查说明。FoxTunnel 禁用 SSH 的 LocalCommand，依赖此选项的用户请先检查 SSH 配置。
+- Switch languages without restarting and keep your preference. Includes desktop regression tests, example screenshots and troubleshooting. Review any SSH setup that depends on LocalCommand, which FoxTunnel now disables.
+
 ## v2.4.0-rc.2 · 转发测试修复 / Forwarding test fix
 
 - `TestForward` 在第二条连接传输一个字节后才关闭连接池，避免拨号尚未完成时误报。新增对失败隧道计数的检查。代理运行逻辑保持不变。

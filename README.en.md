@@ -12,24 +12,18 @@ FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser ext
 
 > **Automatic mode allows direct connections.** When the proxy stops or SSH fails, Firefox may use the local network and reveal your normal public IP. An unexpected exit IP triggers a warning only. Avoid automatic mode if direct connections must be blocked.
 
-## Interface language
+## Download v2.4.0 · Stable
 
-Choose **System default**, **简体中文** or **English** from the tray, macOS menu bar, settings page or live monitor. The default follows your system UI language, using Simplified Chinese for Chinese locales and English otherwise. The app checks for system changes every 30 seconds. Manual choices apply immediately.
+Switch languages while connected, balance new connections across 1–16 tunnels and check live traffic from the menu. This release disables SSH `LocalCommand` for FoxTunnel sessions.
 
-FoxTunnel saves the choice in `language.txt` next to the connection file. No form submission or restart is needed. Open pages sync while their sessions are valid, preserving unsaved inputs. The disclaimer remains bilingual.
-
-## Download v2.4.0-rc.2 · Pre-release
-
-RC2 fixes an intermittent connection count failure in the automated forwarding test. Proxy forwarding, runtime counters and language switching are unchanged from RC1. No configuration changes are needed.
-
-[Release notes](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.4.0-rc.2) · [SHA-256 checksums](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0-rc.2/FoxTunnel-SHA256SUMS.txt)
+[Release notes](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.4.0) · [SHA-256 checksums](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0/FoxTunnel-SHA256SUMS.txt)
 
 Sign in with a GitHub account that has access to this private repository. Each package includes both English and Simplified Chinese. To upgrade, quit the old app before extracting and running this build. FoxTunnel keeps your connection settings and initially follows your system language.
 
 | Platform | Archive | Verification |
 | --- | --- | --- |
-| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0-rc.2/FoxTunnel-Windows-x64.zip) | Tested on Windows |
-| macOS 13+, Intel and Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0-rc.2/FoxTunnel-macOS-Universal.zip) | Cross-compiled, pending Mac hardware testing |
+| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0/FoxTunnel-Windows-x64.zip) | Tested on Windows |
+| macOS 13+, Intel and Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0/FoxTunnel-macOS-Universal.zip) | Automated macOS UI checks · manual installation pending |
 
 Neither app carries a publisher signature. The Mac app has not been notarized by Apple. Before extracting, run the command for your platform in the download folder and compare the result with the matching entry in the checksum file.
 
@@ -39,6 +33,16 @@ Neither app carries a publisher signature. The Mac app has not been notarized by
 ### Upgrading from v2.1
 
 Quit the old app first. FoxTunnel keeps your connection settings. Leave **Server default** selected for ordinary SSH accounts. For multiple concurrent connections, try four tunnels and click the speed row to see how traffic is distributed. Select BBR or CUBIC only on a Linux server you administer.
+
+![Live monitor on Windows with simulated traffic](docs/images/monitor-en.png)
+
+*Live monitor on Windows with simulated traffic*
+
+## Interface language
+
+Choose **System default**, **简体中文** or **English** from the tray, macOS menu bar, settings page or live monitor. The default follows your system UI language, using Simplified Chinese for Chinese locales and English otherwise. The app checks for system changes every 30 seconds. Manual choices apply immediately.
+
+FoxTunnel saves the choice in `language.txt` next to the connection file. No form submission or restart is needed. Open pages sync while their sessions are valid, preserving unsaved inputs. The disclaimer remains bilingual.
 
 ## Set up Firefox
 
@@ -92,6 +96,16 @@ Green means the exit check passed. Orange indicates a pending check or a problem
 Quit AliyunTray before launching FoxTunnel. Without a new configuration, FoxTunnel reads legacy settings until the first save. It leaves the original connection file in place. New configuration paths are `%APPDATA%\FoxTunnel\connection.json` on Windows and `~/Library/Application Support/FoxTunnel/connection.json` on Mac.
 
 Automatic mode manages `user.js` and `FoxTunnel.pac` in the selected Firefox profile. The app refuses to overwrite unrelated user.js files. To uninstall, locate the root directory via `about:profiles`, quit both apps and back up the profile. Move aside only files created by FoxTunnel or its predecessor (including legacy `AliyunTray.pac` if applicable). Reopen Firefox, restore your previous network settings and remove the application and its configuration directory as needed.
+
+## Troubleshooting
+
+**Firefox still uses the direct route.** Check the selected profile in `about:profiles`, restart Firefox after applying the settings and open a new connection. Automatic mode permits direct traffic when the proxy is unavailable.
+
+**The proxy will not start.** Check the error in Settings. Verify the host fingerprint and noninteractive SSH login, then check whether another program has the local port. Leave congestion control on Server default for ordinary accounts.
+
+**Why is one download still slow?** Each connection uses one tunnel. Extra tunnels can help concurrent requests. Compare speeds in the monitor before increasing the count.
+
+[Desktop UI checks](https://github.com/GitPupil/FoxTunnel/actions/workflows/ui.yml) run manually with simulated tunnels. They cover menu commands, bilingual pages and Firefox routing. They do not verify installer trust or a live SSH server.
 
 ## Build from source
 

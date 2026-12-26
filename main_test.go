@@ -6,10 +6,23 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 )
+
+func TestSSHPolicy(t *testing.T) {
+	c := Config{Host: "example.test", Port: 1080, CC: "bbr"}
+	for _, args := range [][]string{c.args(), c.remoteArgs(guardScript, false), c.remoteArgs(verifyScript, true)} {
+		for _, opt := range []string{"BatchMode=yes", "StrictHostKeyChecking=yes", "PermitLocalCommand=no", "ControlPath=none"} {
+			i := slices.Index(args, opt)
+			if i < 1 || args[i-1] != "-o" || i >= slices.Index(args, c.Host) {
+				t.Errorf("missing SSH policy %s", opt)
+			}
+		}
+	}
+}
 
 func TestFirefox(t *testing.T) {
 	d := t.TempDir()

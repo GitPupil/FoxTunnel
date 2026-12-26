@@ -12,24 +12,18 @@ FoxTunnel 使用系统 OpenSSH 在本机建立 SOCKS5 隧道。它可以单独�
 
 > **自动模式允许直连。** 如果代理关闭或 SSH 意外中断，Firefox 可能改用本地网络，网站会看到当前网络的公网 IP。出口 IP 不匹配只触发提示。需要阻止直连时请勿依赖自动模式。
 
-## 界面语言
+## 下载 v2.4.0 正式版
 
-在托盘、Mac 菜单栏、设置页或监控页选择 **跟随系统**、**简体中文** 或 **English**。初次启动会跟随系统。中文环境使用简体中文，其他语言使用英文。程序每 30 秒重新检查系统语言，手动选择立即生效。
+连接期间可即时切换中英文。支持 1～16 条隧道，点击菜单里的网速行即可查看负载。此版本会在 FoxTunnel 的 SSH 会话中禁用 `LocalCommand`。
 
-语言偏好保存在配置目录的 `language.txt`，不需要点击“保存设置”。切换不会重启代理或 Firefox。已打开且仍有效的本机页面会同步更新，未保存的输入会保留。免责声明保留中英文对照。
-
-## 下载 v2.4.0-rc.2 预发布版
-
-RC2 修复了自动化测试偶发的连接计数误报。代理转发、连接计数和语言切换逻辑与 RC1 相同。已使用 RC1 的用户无需更改配置。
-
-[中英文发布说明](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.4.0-rc.2) · [SHA-256 校验文件](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0-rc.2/FoxTunnel-SHA256SUMS.txt)
+[中英文发布说明](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.4.0) · [SHA-256 校验文件](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0/FoxTunnel-SHA256SUMS.txt)
 
 请使用有权访问此私有仓库的 GitHub 账号登录后下载。每个平台只需一个安装包，内含简体中文和英文。升级时先退出旧版，再解压并启动新版。原有连接设置会保留，首次启动默认跟随系统语言。
 
 | 平台 | 安装包 | 验证状态 |
 | --- | --- | --- |
-| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0-rc.2/FoxTunnel-Windows-x64.zip) | 已在 Windows 测试 |
-| macOS 13+，Intel 和 Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0-rc.2/FoxTunnel-macOS-Universal.zip) | 已交叉构建，待 Mac 实机验证 |
+| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0/FoxTunnel-Windows-x64.zip) | 已在 Windows 测试 |
+| macOS 13+，Intel 和 Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0/FoxTunnel-macOS-Universal.zip) | 已通过 macOS 界面自动化测试，待手动安装验证 |
 
 两个应用均无发行者证书签名，Mac 版未经过 Apple 公证。解压前可在下载目录运行以下命令，将结果与上方校验文件中同名文件的值逐字比对。
 
@@ -39,6 +33,16 @@ RC2 修复了自动化测试偶发的连接计数误报。代理转发、连接�
 ### 从 v2.1 升级
 
 退出旧版后再打开新版，原连接设置会保留。首次使用建议保留 **跟随服务器默认配置**，这个选项无需服务器管理权限。需要同时处理多条连接时，可先试 4 条隧道，点击托盘网速行查看各条隧道的负载。只有在你负责管理的 Linux 服务器上才考虑指定 BBR 或 CUBIC。
+
+![macOS 隧道监控，图中为模拟流量](docs/images/monitor.png)
+
+*macOS 隧道监控，图中为模拟流量*
+
+## 界面语言
+
+在托盘、Mac 菜单栏、设置页或监控页选择 **跟随系统**、**简体中文** 或 **English**。初次启动会跟随系统。中文环境使用简体中文，其他语言使用英文。程序每 30 秒重新检查系统语言，手动选择立即生效。
+
+语言偏好保存在配置目录的 `language.txt`，不需要点击“保存设置”。切换不会重启代理或 Firefox。已打开且仍有效的本机页面会同步更新，未保存的输入会保留。免责声明保留中英文对照。
 
 ## 第一次使用
 
@@ -95,6 +99,16 @@ Firefox 始终连接同一个 SOCKS5 端口。每条隧道使用独立 SSH 进�
 - Windows 配置为 `%APPDATA%\FoxTunnel\connection.json`，Mac 为 `~/Library/Application Support/FoxTunnel/connection.json`。
 - 选择自动切换后，程序在所选 Firefox 配置目录管理 `user.js` 和 `FoxTunnel.pac`。遇到其他来源的 `user.js` 会拒绝覆盖。可通过 Firefox 的 `about:profiles` 找到对应的根目录。
 - 卸载时完全退出程序和 Firefox。先备份，再移走确认由本程序生成的 `user.js` 和 PAC 文件，旧版可能名为 `AliyunTray.pac`。重开浏览器并在网络设置恢复原代理选项。随后按需删除应用和本机配置目录。
+
+## 常见问题
+
+**开启后 Firefox 仍显示本地 IP？** 在 `about:profiles` 核对所选配置。首次应用后完全退出并重开 Firefox，再建立新连接。自动模式在代理不可用时允许直连。
+
+**代理启动失败？** 查看设置页的错误提示，核对主机指纹、免交互 SSH 登录和本机端口占用情况。普通账户建议选“跟随服务器默认配置”。
+
+**增加隧道后单个下载仍然慢？** 一条连接只走一条隧道。多隧道更适合并发请求，可先在监控页查看各条隧道的负载再调整数量。
+
+[桌面界面自动测试](https://github.com/GitPupil/FoxTunnel/actions/workflows/ui.yml) 可手动运行，使用模拟隧道检查菜单命令、双语页面和 Firefox 路由。安装包信任提示和真实 SSH 服务器连接需另行验证。
 
 ## 从源码构建
 
