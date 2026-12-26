@@ -1,6 +1,6 @@
 # FoxTunnel desktop UI
 
-In the private repository, open **Actions → FoxTunnel desktop UI → Run workflow** on main.
+Maintainers can open **Actions → FoxTunnel desktop UI → Run workflow** on main or a version tag starting with `v`.
 This workflow has no push, pull request, build or release trigger. It uses read-only
 repository permissions. The existing build does not depend on it.
 

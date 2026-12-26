@@ -1,6 +1,6 @@
 # macOS release integration
 
-Run **macOS release integration** manually from private main. The two hosted
+Run **macOS release integration** manually from `main`. The two hosted
 macOS 15 jobs install the original v2.6.0-rc.1 Universal ZIP under the runner's
 ~/Applications, check the pinned SHA-256, version, architectures and executable,
 then launch the installed binary with --connect. No rebuilding, signing, or
@@ -22,5 +22,4 @@ observations, not a claim about first launch after a browser download.
   home. Restore known_hosts after use. Terminate test process groups and
   remove the temporary app, keys and test credentials. Hosted VMs only.
 - Download the per-architecture artifacts for the bilingual HTML report,
-  JSON, check log and Firefox screenshots. Retention is 14 days. Detailed
-  exception traces stay in the private workflow logs. No release write access.
+  JSON, check log and Firefox screenshots. Retention is 14 days. Treat logs and artifacts as public. Use only synthetic data. No release write access.

@@ -12,6 +12,12 @@ FoxTunnel 使用系统 OpenSSH 在本机建立 SOCKS5 隧道。它可以单独�
 
 > **自动模式允许直连。** 如果代理关闭或 SSH 意外中断，Firefox 可能改用本地网络，网站会看到当前网络的公网 IP。出口 IP 不匹配只触发提示。需要阻止直连时请勿依赖自动模式。
 
+## 开始之前
+
+FoxTunnel 不提供代理节点、账号或密钥。请准备一台你有权使用且允许 TCP 转发的 SSH 服务器。安装前核对下方 SHA-256，首次连接时向服务器管理员核对主机指纹。不要把 SSH 私钥交给他人。
+
+[贡献指南](CONTRIBUTING.md) · [报告普通问题](https://github.com/GitPupil/FoxTunnel/issues/new/choose) · [私密报告漏洞](https://github.com/GitPupil/FoxTunnel/security/advisories/new) · [隐私政策](PRIVACY.md)
+
 ## 隐私与连接模式
 
 首次启动或升级后请查看设置顶部的 **隐私与使用须知** 和[隐私政策](PRIVACY.md)。第三方出口 IP 查询默认关闭，无需开启即可连接。选好后点击 **保存隐私选项**。仅手动允许托盘刷新和浏览器检测。自动及手动还会在连接、重连时查询。未查询时不核对预期出口。
@@ -24,7 +30,7 @@ FoxTunnel 使用系统 OpenSSH 在本机建立 SOCKS5 隧道。它可以单独�
 
 [中英文发布说明](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.0-rc.1) · [SHA-256 校验文件](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0-rc.1/FoxTunnel-SHA256SUMS.txt)
 
-请使用有权访问此私有仓库的 GitHub 账号登录后下载。每个平台只需一个安装包，内含简体中文和英文。升级时先退出旧版，再解压并启动新版。原有连接设置会保留，首次启动默认跟随系统语言。
+从下表对应的 GitHub Release 下载。每个平台只需一个安装包，内含简体中文和英文。升级时先退出旧版，再解压并启动新版。原有连接设置会保留，首次启动默认跟随系统语言。
 
 | 平台 | 安装包 | 验证状态 |
 | --- | --- | --- |

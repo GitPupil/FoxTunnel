@@ -12,6 +12,12 @@ FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser ext
 
 > **Automatic mode allows direct connections.** When the proxy stops or SSH fails, Firefox may use the local network and reveal your normal public IP. An unexpected exit IP triggers a warning only. Avoid automatic mode if direct connections must be blocked.
 
+## Before you start
+
+FoxTunnel provides no proxy servers, accounts or keys. Use an authorized SSH server that allows TCP forwarding. Verify the archive checksum below and confirm the host fingerprint with the server administrator before connecting. Keep your SSH private key to yourself.
+
+[Contributing](CONTRIBUTING.md) · [Report a bug](https://github.com/GitPupil/FoxTunnel/issues/new/choose) · [Report a vulnerability privately](https://github.com/GitPupil/FoxTunnel/security/advisories/new) · [Privacy policy](PRIVACY.md)
+
 ## Privacy and connection modes
 
 On first launch or upgrade, review **Privacy & acceptable use** and the [privacy policy](PRIVACY.md). Third-party IP checks are off by default and optional. Click **Save privacy choices**. Manual only enables tray refresh and browser checks. Automatic and manual also checks on connection and reconnection. Without a check, the expected IP is not compared.
@@ -24,7 +30,7 @@ This build is for testing. After upgrading, third-party IP checks default to off
 
 [Release notes](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.0-rc.1) · [SHA-256 checksums](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0-rc.1/FoxTunnel-SHA256SUMS.txt)
 
-Sign in with a GitHub account that has access to this private repository. Each package includes both English and Simplified Chinese. To upgrade, quit the old app before extracting and running this build. FoxTunnel keeps your connection settings and initially follows your system language.
+Download the archive for your platform from the release links below. Each package includes both English and Simplified Chinese. To upgrade, quit the old app before extracting and running this build. FoxTunnel keeps your connection settings and initially follows your system language.
 
 | Platform | Archive | Verification |
 | --- | --- | --- |

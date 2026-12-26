@@ -7,7 +7,7 @@
 - 本机 SOCKS5 端口无需密码。共享电脑上的其他本机进程可能使用它。保持端口专用，避免隧道关闭时其他程序接管端口。设置页使用临时回环端口和随机路径，十分钟后失效。
 - 连接文件含当前及备用服务器的主机、用户名、预期出口 IP 和密钥路径。请勿分享配置文件、设置页链接、私钥、未脱敏日志或真实设置截图。
 - [第三方查询](PRIVACY.md)默认关闭。仅手动模式允许主动查询，自动模式还会在连接与重连时查询。刷新时，程序通过代理向 api.ipify.org 查询公网 IP，失败时尝试 checkip.amazonaws.com。浏览器检测会打开 checkip.amazonaws.com，该服务将看到本次访问的出口地址。预期 IP 不符只会提示，不会阻断请求。
-- 如发现安全问题，请优先使用仓库 Security 页的私密报告入口（如已启用）。若入口不可用，请仅公开请求私密联系方式，避免发布敏感细节。
+- 如发现安全问题，请优先使用[GitHub 私密漏洞报告入口](https://github.com/GitPupil/FoxTunnel/security/advisories/new)。若入口不可用，请仅公开请求私密联系方式，避免发布敏感细节。
 
 ### 运行与维护
 
@@ -23,7 +23,7 @@ Use an authorized server and a dedicated unprivileged account. Verify the host f
 
 Connection files include all saved servers. Keep connection files, settings URLs, screenshots with real values, private keys and raw logs private. Settings use a random loopback URL that expires after ten minutes. [Third-party checks](PRIVACY.md) default to off. Manual mode allows explicit checks. Automatic mode also checks on connection and reconnection. On refresh, FoxTunnel checks api.ipify.org through SOCKS and falls back to checkip.amazonaws.com. The browser check opens checkip.amazonaws.com and exposes the current route's public IP to that service. An IP mismatch only triggers a warning.
 
-Use private vulnerability reporting under Security when enabled. Otherwise request a private contact without disclosing sensitive details in a public issue.
+Use [private vulnerability reporting](https://github.com/GitPupil/FoxTunnel/security/advisories/new). Otherwise request a private contact without disclosing sensitive details in a public issue.
 
 ### Operations
 
