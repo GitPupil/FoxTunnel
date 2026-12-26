@@ -8,7 +8,7 @@ permissions:
 jobs:
   integration:
     if: github.event.repository.private && github.ref == 'refs/heads/main'
-    name: v2.5.0-rc.3 / ${{ matrix.arch }}
+    name: v2.6.0-rc.1 / ${{ matrix.arch }}
     strategy:
       fail-fast: false
       matrix:
@@ -31,7 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v2.5.0-rc.3 -R "$GITHUB_REPOSITORY" -D release \
+          gh release download v2.6.0-rc.1 -R "$GITHUB_REPOSITORY" -D release \
             -p FoxTunnel-macOS-Universal.zip -p FoxTunnel-SHA256SUMS.txt
       - name: Prepare local SSH servers and Firefox
         run: |

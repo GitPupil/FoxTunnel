@@ -25,7 +25,7 @@ from endpoints import Endpoint, HOST, LOCAL, reply
 
 OUT = Path('results')
 ZIP = 'FoxTunnel-macOS-Universal.zip'
-SHA = '3af0e85db8d636500d54f8690ee1e6e209ec12a4a101d2ede7d54ea60b850ebe'
+SHA = 'e058382b88f667c206c7a9bb67c2e8c7ed04fb480b32507ea33201844de1ce3f'
 APP = Path.home() / 'Applications/FoxTunnel.app'
 BIN = APP / 'Contents/MacOS/FoxTunnel'
 ARCH = platform.machine()
@@ -41,7 +41,7 @@ def record(label, status='PASS'):
 
 
 def report():
-    title = f'FoxTunnel v2.5.0-rc.3 · macOS {platform.mac_ver()[0]} · {ARCH}'
+    title = f'FoxTunnel v2.6.0-rc.1 · macOS {platform.mac_ver()[0]} · {ARCH}'
     lines = [f'## {title}', '', '| Check / 检查 | Result / 结果 |', '|---|---|']
     body = ['<!doctype html><meta charset=utf-8><title>FoxTunnel</title>',
             '<style>body{font:16px/1.6 system-ui;max-width:960px;margin:4% auto;color:#173149}'
@@ -90,7 +90,7 @@ def install(tmp, stack):
     subprocess.run(['ditto', src, APP], check=True)
     info = plistlib.loads((APP / 'Contents/Info.plist').read_bytes())
     require(info['CFBundleIdentifier'] == 'local.foxtunnel.desktop' and
-            info['CFBundleShortVersionString'] == '2.5.0' and info['CFBundleVersion'] == '2503', stage)
+            info['CFBundleShortVersionString'] == '2.6.0' and info['CFBundleVersion'] == '2601', stage)
     require(os.access(BIN, os.X_OK) and BIN.read_bytes() == (src / 'Contents/MacOS/FoxTunnel').read_bytes(), stage)
     require(set(subprocess.check_output(['lipo', '-archs', BIN], text=True).split()) == {'arm64','x86_64'}, stage)
     record(stage)
@@ -169,6 +169,9 @@ async def transfer(proxy, url, expected):
 async def application(tmp, endpoint, proxy, count=1, password=False):
     cfg = tmp / 'Library/Application Support/FoxTunnel/connection.json'
     cfg.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    # Acknowledge the notice in the disposable profile without enabling third-party checks.
+    (cfg.parent / 'privacy.json').write_text(json.dumps(dict(
+        Version='2.6.0', Mode='off', Revision='integration')))
     key = tmp / 'identity'
     key.write_bytes(endpoint.user_key.export_private_key('openssh'))
     key.chmod(0o600)

@@ -1,7 +1,7 @@
 # macOS release integration
 
 Run **macOS release integration** manually from private main. The two hosted
-macOS 15 jobs install the original v2.5.0-rc.3 Universal ZIP under the runner's
+macOS 15 jobs install the original v2.6.0-rc.1 Universal ZIP under the runner's
 ~/Applications, check the pinned SHA-256, version, architectures and executable,
 then launch the installed binary with --connect. No rebuilding, signing, or
 Gatekeeper configuration changes. Signature and OS policy assessments are

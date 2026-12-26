@@ -18,18 +18,18 @@ FoxTunnel 使用系统 OpenSSH 在本机建立 SOCKS5 隧道。它可以单独�
 
 如需断线时停止网页访问，在 Firefox 配置中选择 **禁止直连回退**，保存并完全重启 Firefox。该规则仅覆盖所选配置中遵循代理规则的网页请求，保留本机回环访问。它不能阻止其他应用、WebRTC 或浏览器绕过代理的流量。恢复原行为可改选自动切换并重启 Firefox。
 
-## 上一正式版 v2.4.0（不含首次使用向导）
+## 下载预发布版 v2.6.0-rc.1
 
-连接期间可即时切换中英文。支持 1～16 条隧道，点击菜单里的网速行即可查看负载。此版本会在 FoxTunnel 的 SSH 会话中禁用 `LocalCommand`。
+此版本供测试使用。升级后第三方出口查询默认关闭，原有自动切换仍允许直连。需要稳定版可下载 [v2.4.0](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.4.0)，该版本不含向导和新版隐私选项。
 
-[中英文发布说明](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.4.0) · [SHA-256 校验文件](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0/FoxTunnel-SHA256SUMS.txt)
+[中英文发布说明](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.0-rc.1) · [SHA-256 校验文件](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0-rc.1/FoxTunnel-SHA256SUMS.txt)
 
 请使用有权访问此私有仓库的 GitHub 账号登录后下载。每个平台只需一个安装包，内含简体中文和英文。升级时先退出旧版，再解压并启动新版。原有连接设置会保留，首次启动默认跟随系统语言。
 
 | 平台 | 安装包 | 验证状态 |
 | --- | --- | --- |
-| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0/FoxTunnel-Windows-x64.zip) | 已在 Windows 测试 |
-| macOS 13+，Intel 和 Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.4.0/FoxTunnel-macOS-Universal.zip) | 已通过 macOS 界面自动化测试，待手动安装验证 |
+| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0-rc.1/FoxTunnel-Windows-x64.zip) | 已在 Windows 测试 |
+| macOS 13+，Intel 和 Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0-rc.1/FoxTunnel-macOS-Universal.zip) | 已通过 macOS 界面自动化测试 |
 
 两个应用均无发行者证书签名，Mac 版未经过 Apple 公证。解压前可在下载目录运行以下命令，将结果与上方校验文件中同名文件的值逐字比对。
 
@@ -53,7 +53,7 @@ FoxTunnel 使用系统 OpenSSH 在本机建立 SOCKS5 隧道。它可以单独�
 ## 第一次使用
 
 1. 准备一台允许 SSH 动态端口转发的服务器。确认本机已安装 OpenSSH 客户端、curl 和 Firefox，先运行一次 Firefox 创建配置。建议使用专用普通账户。
-2. 解压本地 v2.6.0-rc.1 候选包，Windows 运行 `FoxTunnel.exe`，Mac 将 `FoxTunnel.app` 拖入“应用程序”再打开。首次启动会进入向导。已有配置时，从 **连接与 Firefox 设置** 也能测试连接。
+2. 解压 v2.6.0-rc.1 预发布包，Windows 运行 `FoxTunnel.exe`，Mac 将 `FoxTunnel.app` 拖入“应用程序”再打开。首次启动会进入向导。已有配置时，从 **连接与 Firefox 设置** 也能测试连接。
 3. 选用私钥或 SSH 配置可继续使用别名和 SSH Agent。选择 **SSH 密码** 时，填写真实域名或 IP、端口（默认 22）和用户名。此模式跳过 SSH 配置文件，要求服务器允许密码认证。测试和开启代理时分别在系统弹窗中输入密码，同一会话的隧道共用一次输入。向导默认 4 条隧道，1080 被占用时自动选择可用本机端口。
 4. 点击 **测试连接**。首次出现主机指纹时，通过服务器控制台或管理员独立核对 SHA-256 指纹，完全一致再确认。确认会立即追加主机公钥到 `~/.ssh/known_hosts`，即使随后登录失败也会保留。跳板机等无法自动核对的配置请先用系统 SSH 验证。测试只检查登录和临时本机 SOCKS5 响应，不验证外网转发或出口 IP。
 5. 点击 **下一步 · Firefox**，核对浏览器配置和保存动作。发现配置时向导会预选自动切换。选择 **保持现状** 可跳过浏览器修改。更改代理模式后请完全退出 Firefox 并重开一次。

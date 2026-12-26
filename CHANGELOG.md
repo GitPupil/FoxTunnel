@@ -1,6 +1,6 @@
 # FoxTunnel · Changelog
 
-## v2.6.0-rc.1 · 本地候选版 / Local candidate
+## [v2.6.0-rc.1](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.0-rc.1) · 预发布版 / Prerelease
 
 - 新增中英文隐私政策、首次使用告知和网络请求说明。第三方出口查询默认关闭，可选仅手动或自动及手动。Firefox 新增禁止直连回退选项。
 - Added a bilingual privacy policy, first-run notice and network disclosures. Exit checks default to off, with manual and automatic options. Firefox can now block direct fallback.
