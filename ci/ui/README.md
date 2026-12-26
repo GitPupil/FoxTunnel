@@ -19,7 +19,7 @@ or personal profiles are captured.
   data. Saving a congestion algorithm does not change any server.
 - Playwright exercises the loopback settings and dashboard, including bilingual labels,
   unsaved inputs, the disclosure and configuration persistence. test_switch.py checks
-  Firefox PAC routing using the local test server and port 22181.
+  Firefox PAC routing using a temporary loopback port assigned by the OS.
 - No GitHub release files are changed. This does not validate Gatekeeper, notarization,
   real SSH performance or the physical desktop appearance of the tray icon.
 

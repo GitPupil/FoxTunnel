@@ -5,10 +5,19 @@ firefox = os.getenv("FIREFOX_BIN") or shutil.which("firefox") or (
     else r"C:\Program Files\Mozilla Firefox\firefox.exe"
 )
 log=[]
+def bind_proxy(port):
+ listener=socket.socket()
+ if os.name!='nt':
+  listener.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+ listener.bind(('127.0.0.1',port))
+ listener.settimeout(.1)
+ return listener
+proxy=bind_proxy(0)
+port=proxy.getsockname()[1]
 class Handler(http.server.BaseHTTPRequestHandler):
  def log_message(self,*a): pass
  def do_GET(self):
-  global proxy
+  global proxy,stop,worker
   body=b'ok'
   if self.path=='/':
    body=b"""<script>
@@ -20,18 +29,26 @@ for(let i=0;i<5;i++){
   elif self.path.startswith('/toggle'):
    i=int(self.path[-1])
    if i in [1,3]:
-    proxy=socket.socket();proxy.bind(('127.0.0.1',22181));proxy.listen()
-    threading.Thread(target=socks,args=(proxy,),daemon=True).start()
-   elif i in [2,4]:proxy.close()
+    if i==3:proxy=bind_proxy(port)
+    proxy.listen()
+    stop=threading.Event()
+    worker=threading.Thread(target=socks,args=(proxy,stop),daemon=True)
+    worker.start()
+   elif i in [2,4]:
+    # Closing a socket from another thread may leave accept blocked on macOS.
+    stop.set()
+    worker.join(5)
+    proxy.close()
+    if worker.is_alive():raise TimeoutError('SOCKS worker did not stop')
   elif self.path.startswith('/path'):log.append(('direct',self.path))
   self.send_response(200);self.send_header('Content-Type','text/html');self.send_header('Access-Control-Allow-Origin','*');self.end_headers();self.wfile.write(body)
-def socks(listener):
- try:
-  while True:
-   s,_=listener.accept()
-   with s:
+def socks(listener,stop):
+ while not stop.is_set():
+  try:s,_=listener.accept()
+  except socket.timeout:continue
+  try:
+   with s,s.makefile('rb') as f:
     s.settimeout(4)
-    f=s.makefile('rb')
     f.read(f.read(2)[1]);s.sendall(b'\x05\x00')
     typ=f.read(4)[3]
     host=f.read(f.read(1)[0] if typ==3 else 4)
@@ -39,16 +56,15 @@ def socks(listener):
     req=f.readline().split()
     if req and host==b"route.test":log.append(('proxy',req[1].decode(),host))
     s.sendall(b'HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\nContent-Length: 2\r\n\r\nok')
-    f.close()
- except OSError:pass
+  except (OSError,IndexError):continue
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
  d=pathlib.Path(tmp)
  pac=d/'proxy.pac'
- pac.write_text(pathlib.Path("FoxTunnel.pac").read_text().replace(":1080",":22181"))
+ pac.write_text(pathlib.Path("FoxTunnel.pac").read_text().replace(":1080",f":{port}"))
  prefs={'network.proxy.type':2,'network.proxy.autoconfig_url':pac.as_uri(),'network.proxy.failover_timeout':0,'network.proxy.socks_remote_dns':True,'network.dns.localDomains':'route.test','network.trr.mode':5,'browser.shell.checkDefaultBrowser':False}
  (d/'user.js').write_text(''.join('user_pref("'+k+'", '+json.dumps(v)+');\n' for k,v in prefs.items()))
  subprocess.run([firefox,'-headless','-no-remote','-profile',tmp,'--screenshot',str(d/'result.png'),'http://127.0.0.1:%s/'%server.server_port],timeout=60,check=True)
  print(log)
- assert [a[0] for a in log]==['direct','proxy','direct','proxy','direct']
+ assert [a[:2] for a in log]==[('proxy' if i%2 else 'direct',f'/path{i}') for i in range(5)]
