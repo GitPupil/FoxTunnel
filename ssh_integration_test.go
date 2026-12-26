@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 )
@@ -95,8 +96,8 @@ func TestHostedSSH(t *testing.T) {
 		case <-time.After(35 * time.Second):
 			t.Fatal("host mismatch failed")
 		}
-		if snapshot().Active {
-			t.Fatal("host mismatch accepted")
+		if snapshot().Active || !strings.Contains(strings.ToLower(reason), "host key verification failed") {
+			t.Fatal("expected host key verification failure")
 		}
 		return
 	}
@@ -111,7 +112,10 @@ func TestHostedSSH(t *testing.T) {
 				return
 			}
 			if !snapshot().Active {
-				t.Fatal("pool exited")
+				mu.Lock()
+				why := strings.ReplaceAll(reason, c.Key, "[test key]")
+				mu.Unlock()
+				t.Fatal("pool exited", why)
 			}
 			time.Sleep(100 * time.Millisecond)
 		}

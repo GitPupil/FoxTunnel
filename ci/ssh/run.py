@@ -9,6 +9,8 @@ import subprocess
 import sys
 import tempfile
 
+import asyncssh
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'macos-integration'))
 from endpoints import Endpoint, LOCAL
 
@@ -17,11 +19,11 @@ async def run(tmp, ep, known, original, duration):
     exe = tmp / 'test.exe'
     subprocess.run(['go', 'test', '-c', '-tags=ssh_integration', '-o', exe, '.'], check=True)
     key = tmp / 'key'
-    key.write_bytes(ep.user_key.export_private_key('openssh'))
-    key.chmod(0o600)
-    if os.name == 'nt':
-        user = subprocess.check_output(['whoami'], text=True).strip()
-        subprocess.run(['icacls', key, '/inheritance:r', '/grant:r', user + ':F'], check=True)
+    # Use the system client to create an identity with native file permissions.
+    keygen = str(Path(os.environ['SystemRoot']) / 'System32/OpenSSH/ssh-keygen.exe') if os.name == 'nt' else '/usr/bin/ssh-keygen'
+    subprocess.run([keygen, '-q', '-t', 'ed25519', '-N', '', '-C', 'fixture', '-f', key], check=True)
+    ep.user_key = asyncssh.read_private_key(key)
+    subprocess.run([keygen, '-y', '-f', key], check=True, stdout=subprocess.DEVNULL)
     (tmp / 'password').write_text(ep.password)
     for mode in ('reject', 'password', 'pool'):
         with socket.socket() as sock:
