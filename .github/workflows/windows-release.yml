@@ -1,0 +1,49 @@
+name: Windows release verification
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      VERSION: v2.6.0
+      ARCHIVE_SHA256: 2e8d3904aaf54e742f965951b69ff772ff2528d199d962d3057d4e66dfb89411
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.VERSION }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Download release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download $env:VERSION -R $env:GITHUB_REPOSITORY -D release -p FoxTunnel-Windows-x64.zip -p FoxTunnel-SHA256SUMS.txt
+      - name: Check Windows archive and reproduce the executable from the release tag
+        env:
+          CGO_ENABLED: "0"
+          GOARCH: amd64
+        run: |
+          go mod download
+          if ($LASTEXITCODE) { exit 1 }
+          go mod verify
+          if ($LASTEXITCODE) { exit 1 }
+          go build -trimpath -buildvcs=false -ldflags "-s -w -H=windowsgui" -o rebuilt.exe .
+          if ($LASTEXITCODE) { exit 1 }
+          $file = 'FoxTunnel-Windows-x64.zip'
+          $actual = (Get-FileHash "release/$file" -Algorithm SHA256).Hash
+          if ($actual -ne $env:ARCHIVE_SHA256 -or (Get-Content release/FoxTunnel-SHA256SUMS.txt) -notcontains "$actual  $file") { throw 'Checksum mismatch' }
+          Expand-Archive -LiteralPath "release/$file" -DestinationPath unpacked
+          if ((Get-FileHash unpacked/FoxTunnel.exe).Hash -ne (Get-FileHash rebuilt.exe).Hash) { throw 'Executable differs from tagged source' }
+          foreach ($doc in 'LICENSE','PRIVACY.md','DISCLAIMER.md','README.md','README.en.md','SECURITY.md','CHANGELOG.md','CONTRIBUTING.md') {
+            if ((Get-FileHash "unpacked/$doc").Hash -ne (Get-FileHash $doc).Hash) { throw "Document mismatch in $doc" }
+          }
+          Write-Output 'PASS Windows x64 release checksum, extraction, executable and bilingual documentation'

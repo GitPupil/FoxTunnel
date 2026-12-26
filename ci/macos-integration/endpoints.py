@@ -16,7 +16,7 @@ async def reply(label, reader, writer):
 <style>body{{margin:10%;background:#f3f6fa;color:#163047;font:24px system-ui}}
 main{{background:white;border-radius:18px;padding:40px}}strong{{color:#006e61}}
 h1{{font-size:46px;margin:28px 0}}</style>
-<main><strong>FoxTunnel · v2.6.0-rc.1</strong>
+<main><strong>FoxTunnel · v2.6.0</strong>
 <h1 id="route">{label}</h1>Firefox · Route observed / 实际访问路径</main>""".encode()
         writer.write(f"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
                      f"Cache-Control: no-store\r\nConnection: close\r\n"
