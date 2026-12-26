@@ -1,6 +1,12 @@
 name: macOS release integration
 on:
   workflow_dispatch:
+    inputs:
+      system:
+        description: macOS runner image
+        type: choice
+        options: ['15', '26']
+        default: '15'
 
 permissions:
   contents: read
@@ -13,9 +19,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15-intel
+          - os: ${{ inputs.system == '26' && 'macos-26-intel' || 'macos-15-intel' }}
             arch: x86_64
-          - os: macos-15
+          - os: ${{ inputs.system == '26' && 'macos-26' || 'macos-15' }}
             arch: arm64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 16

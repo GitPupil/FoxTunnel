@@ -2,6 +2,11 @@ name: SSH and stability
 on:
   workflow_dispatch:
     inputs:
+      system:
+        description: macOS runner image
+        type: choice
+        options: ['15', '26']
+        default: '15'
       seconds:
         description: 'Duration after authentication checks (seconds)'
         type: choice
@@ -22,7 +27,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-15]
+        os:
+          - windows-latest
+          - ${{ github.event_name != 'workflow_dispatch' && 'macos-latest' || inputs.system == '26' && 'macos-26' || 'macos-15' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 80
     steps:

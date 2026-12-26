@@ -1,6 +1,6 @@
 # Real SSH checks · 真实 SSH 验证
 
-[Run SSH and stability](https://github.com/GitPupil/FoxTunnel/actions/workflows/ssh.yml) on `main`. Only disposable GitHub-hosted Windows and macOS runners are supported. The test briefly updates the runner's known_hosts and restores it on exit. Never run it with a personal profile.
+[Run SSH and stability](https://github.com/GitPupil/FoxTunnel/actions/workflows/ssh.yml) on `main`. Manual runs can select macOS 15 or 26. Only disposable GitHub-hosted Windows and macOS runners are supported. The test briefly updates the runner's known_hosts and restores it on exit. Never run it with a personal profile.
 
 | Trigger / 触发方式 | Workload / 负载 |
 | --- | --- |
@@ -16,7 +16,7 @@ During the soak, batches of eight fresh requests run roughly every two seconds. 
 
 ## 中文
 
-仅适用于 GitHub 托管的临时 Windows 和 macOS 运行器。测试会暂时写入运行器的 known_hosts，结束时还原，请勿在个人配置中运行。
+手动触发时可选 macOS 15 或 26。仅适用于 GitHub 托管的临时 Windows 和 macOS 运行器。测试会暂时写入运行器的 known_hosts，结束时还原，请勿在个人配置中运行。
 
 测试通过应用的连接池与系统 OpenSSH 登录只监听回环地址的临时 SSH 服务。服务端禁用命令执行，只允许转发到测试 HTTP 服务。测试覆盖拒绝错误主机密钥、密码和密钥登录、四条并发隧道和返回内容核对。密码经标准输入送入一次性应答流程，不测试 Windows 密码弹窗或发行版托盘启动。
 
