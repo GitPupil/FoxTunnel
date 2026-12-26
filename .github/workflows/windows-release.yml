@@ -22,11 +22,18 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - name: Download release files
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify anonymous downloads of both published archives and checksums
         run: |
-          gh release download $env:VERSION -R $env:GITHUB_REPOSITORY -D release -p FoxTunnel-Windows-x64.zip -p FoxTunnel-SHA256SUMS.txt
+          $base = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:VERSION"
+          New-Item -ItemType Directory -Path release | Out-Null
+          foreach ($file in 'FoxTunnel-SHA256SUMS.txt','FoxTunnel-Windows-x64.zip','FoxTunnel-macOS-Universal.zip') {
+            curl.exe -q -fsSL --retry 3 --max-time 120 "$base/$file" -o "release/$file"
+            if ($LASTEXITCODE) { throw "Download failed for $file" }
+          }
+          $mac = 'FoxTunnel-macOS-Universal.zip'
+          $hash = (Get-FileHash "release/$mac").Hash
+          if ($hash -ne 'd16fb66f012babe20f0914c93c6a7bfb17ebc2840c881d2c19e6840d908c24e7' -or (Get-Content release/FoxTunnel-SHA256SUMS.txt) -notcontains "$hash  $mac") { throw 'Mac checksum mismatch' }
+          Write-Output 'PASS anonymous downloads and Mac archive verification'
       - name: Check Windows archive and reproduce the executable from the release tag
         env:
           CGO_ENABLED: "0"

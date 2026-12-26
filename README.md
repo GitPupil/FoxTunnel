@@ -34,10 +34,10 @@ FoxTunnel 不提供代理节点、账号或密钥。请准备一台你有权使�
 
 | 平台 | 安装包 | 验证状态 |
 | --- | --- | --- |
-| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-Windows-x64.zip) | 已在 Windows 测试 |
+| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-Windows-x64.zip) | [Windows 界面测试](https://github.com/GitPupil/FoxTunnel/actions/runs/51950345600)与[发布包重编译比对](https://github.com/GitPupil/FoxTunnel/actions/runs/51975411841)通过 |
 | macOS 13+，Intel 和 Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-macOS-Universal.zip) | 已通过 macOS 界面自动化测试 |
 
-[Mac 安装与 SSH 验证](https://github.com/GitPupil/FoxTunnel/actions/workflows/macos-integration.yml)在 Intel 和 Apple Silicon 运行器上检查发布包、密钥登录、密码登录、SOCKS5 转发和 Firefox 路由。运行器使用临时 SSH 服务器。
+[Mac 安装与 SSH 验证](https://github.com/GitPupil/FoxTunnel/actions/runs/51975407211)已在 macOS 15 的 Intel 和 Apple Silicon 运行器上通过。测试使用临时 SSH 服务器，覆盖密钥登录、原生密码弹窗、并发转发和 Firefox 路由。两种架构的代码签名与 Gatekeeper 评估均未通过。
 
 两个应用均无发行者证书签名，Mac 版未经过 Apple 公证，macOS 可能阻止首次启动。解压前可在下载目录运行以下命令，将结果与上方校验文件中同名文件的值逐字比对。
 

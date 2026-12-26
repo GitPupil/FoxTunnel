@@ -34,10 +34,10 @@ Download the archive for your platform from the release links below. Each packag
 
 | Platform | Archive | Verification |
 | --- | --- | --- |
-| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-Windows-x64.zip) | Tested on Windows |
+| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-Windows-x64.zip) | [Windows UI](https://github.com/GitPupil/FoxTunnel/actions/runs/51950345600) and [executable rebuild](https://github.com/GitPupil/FoxTunnel/actions/runs/51975411841) passed |
 | macOS 13+, Intel and Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-macOS-Universal.zip) | Automated macOS UI checks passed |
 
-[Mac installation and SSH tests](https://github.com/GitPupil/FoxTunnel/actions/workflows/macos-integration.yml) check the release archive, key and password authentication, SOCKS5 forwarding and Firefox routing on Intel and Apple Silicon runners with temporary SSH servers.
+[Mac installation and SSH tests](https://github.com/GitPupil/FoxTunnel/actions/runs/51975407211) passed on Intel and Apple Silicon macOS 15 runners using temporary SSH servers. Tests covered keys, the native password dialog, parallel transfers and Firefox routing. Code signature and Gatekeeper assessments failed on both architectures.
 
 Neither app carries a publisher signature. The Mac app has not been notarized by Apple and macOS may block first launch. Before extracting, run the command for your platform in the download folder and compare the result with the matching entry in the checksum file.
 
