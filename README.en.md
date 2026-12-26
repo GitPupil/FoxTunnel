@@ -6,16 +6,18 @@
 
 FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser extension or system proxy change is required. It starts manually and stays disconnected on normal launch. The current interface is in Simplified Chinese. The menu translations below match the app.
 
+> **For lawful, authorized use only.** Examples include research, education, network testing and remote work. Do not unlawfully bypass restrictions, access systems without permission, violate others' rights or engage in illegal activities. Read the [Disclaimer and Acceptable Use](DISCLAIMER.md#disclaimer-and-acceptable-use) before use. The [MIT License](LICENSE) remains unchanged.
+
 > **Automatic mode allows direct connections.** When the proxy stops or SSH fails, Firefox may use the local network and reveal your normal public IP. An unexpected exit IP triggers a warning only. Avoid automatic mode if direct connections must be blocked.
 
-## Download v2.3.0-rc.1 · Pre-release
+## v2.3.0-rc.2 · Release candidate
 
-[Release notes](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.3.0-rc.1) · [SHA-256 checksums](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.1/FoxTunnel-SHA256SUMS.txt)
+This release candidate includes the bilingual disclaimer in the settings page and both archives. Verify the archives using the accompanying `FoxTunnel-SHA256SUMS.txt` for this build.
 
-| Platform | Download | Verification |
+| Platform | Archive | Verification |
 | --- | --- | --- |
-| Windows x64 | [Windows ZIP](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.1/FoxTunnel-Windows-x64.zip) | Tested on Windows |
-| macOS 13+, Intel and Apple Silicon | [Universal Mac ZIP](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.1/FoxTunnel-macOS-Universal.zip) | Cross-compiled, pending Mac hardware testing |
+| Windows x64 | `FoxTunnel-Windows-x64.zip` | Tested on Windows |
+| macOS 13+, Intel and Apple Silicon | `FoxTunnel-macOS-Universal.zip` | Cross-compiled, pending Mac hardware testing |
 
 Neither app carries a publisher signature. The Mac app has not been notarized by Apple. Before extracting, run the command for your platform in the download folder and compare the result with the matching entry in the checksum file.
 

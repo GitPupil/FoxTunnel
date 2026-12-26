@@ -6,16 +6,18 @@
 
 FoxTunnel 使用系统 OpenSSH 在本机建立 SOCKS5 隧道。它可以单独配置一个 Firefox 用户配置文件，无需安装浏览器扩展，也不改系统代理。程序由你手动启动，平时打开程序不会自动连接。
 
+> **仅限合法、获授权的用途。** 请仅用于科研、教学、网络测试、远程办公等合规场景。请勿用于非法绕过访问限制、未经授权的访问、侵犯他人权益或其他违法违规活动。使用前请阅读[免责声明与使用规范](DISCLAIMER.md)。本项目保留 [MIT 许可证](LICENSE)。
+
 > **自动模式允许直连。** 如果代理关闭或 SSH 意外中断，Firefox 可能改用本地网络，网站会看到当前网络的公网 IP。出口 IP 不匹配只触发提示。需要阻止直连时请勿依赖自动模式。
 
-## 下载 v2.3.0-rc.1 预发布版
+## v2.3.0-rc.2 候选版
 
-[发布说明](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.3.0-rc.1) · [SHA-256 校验文件](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.1/FoxTunnel-SHA256SUMS.txt)
+本版在设置页和安装包中加入中英文免责声明。请使用本版随附的 `FoxTunnel-SHA256SUMS.txt` 校验压缩包。
 
-| 平台 | 下载 | 验证状态 |
+| 平台 | 安装包 | 验证状态 |
 | --- | --- | --- |
-| Windows x64 | [Windows ZIP](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.1/FoxTunnel-Windows-x64.zip) | 已在 Windows 测试 |
-| macOS 13+，Intel 和 Apple Silicon | [Mac 通用版 ZIP](https://github.com/GitPupil/FoxTunnel/releases/download/v2.3.0-rc.1/FoxTunnel-macOS-Universal.zip) | 已交叉构建，待 Mac 实机验证 |
+| Windows x64 | `FoxTunnel-Windows-x64.zip` | 已在 Windows 测试 |
+| macOS 13+，Intel 和 Apple Silicon | `FoxTunnel-macOS-Universal.zip` | 已交叉构建，待 Mac 实机验证 |
 
 两个应用均无发行者证书签名，Mac 版未经过 Apple 公证。解压前可在下载目录运行以下命令，将结果与上方校验文件中同名文件的值逐字比对。
 

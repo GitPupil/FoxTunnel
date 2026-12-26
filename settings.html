@@ -24,6 +24,14 @@ aside.warn{background:#fff0d6}
 p{margin:14px 0 0}
 .wide{grid-column:1/-1}
 .notice{border-left:3px solid #ec9e46;padding:8px 12px;background:#fff8ee;color:#794318}
+.usage{border:1px solid #c5e0dc;border-radius:12px;background:#f1faf8;padding:14px 18px;margin-top:16px}
+.usage p{margin:0 0 5px;color:#284850}
+summary{cursor:pointer;color:#086357;font-weight:600;padding:4px 0}
+summary:focus-visible{outline:2px solid #137369}
+.terms{background:white;padding:0 16px 14px;margin-top:10px;border-radius:8px;max-height:55vh;overflow:auto;overflow-wrap:anywhere}
+.terms h2,.terms h3{margin:16px 0 6px}
+.terms h3{font-size:14px}
+.terms ul{padding-left:20px;font-size:13px;margin:6px 0}
 @media(max-width:560px){section{grid-template-columns:1fr}header,footer{flex-wrap:wrap}article{padding:18px}}
 </style>
 <main>
@@ -47,4 +55,15 @@ p{margin:14px 0 0}
 <label>浏览器配置<select name="profile">{{range $i,$p:=.Profiles}}<option value="{{$i}}">{{$p.Name}}{{if $p.Managed}} · 已启用{{end}}</option>{{else}}<option value="">未发现配置，请先运行 Firefox</option>{{end}}</select></label>
 <label>保存时执行<select name="mode"><option value="">保持现状</option><option value="auto">开启自动切换</option><option value="manual">改为手动代理</option></select></label></section>
 <p>更改模式后，请完全退出 Firefox 再打开一次。手动模式下关闭隧道会导致浏览器无法联网。</p><p class="notice">自动模式允许直连。代理关闭或意外断开时，网站可能看到你的真实出口 IP。</p></article>
-<footer><small>页面有效期 10 分钟。保存后可关闭此页。</small><button>保存设置</button></footer></form></main></html>
+<div class="usage">
+<p><strong>仅限合法、获授权的用途。</strong>请仅用于科研、教学、网络测试等合规场景。请勿非法绕过访问限制或未经授权访问系统。</p>
+<p lang="en"><strong>For lawful, authorized use only.</strong> Use for research, education or other lawful purposes. Do not unlawfully bypass restrictions or access systems without permission.</p>
+<details><summary>免责声明与使用规范 · <span lang="en">Disclaimer and Acceptable Use</span></summary>
+<div class="terms" tabindex="0" role="region" aria-label="免责声明 / Disclaimer">
+{{$lang := "zh-CN"}}{{range noticeBlocks}}
+{{if starts . "# "}}{{if starts . "# Disclaimer"}}{{$lang = "en"}}{{end}}<h2 lang="{{$lang}}">{{strip . "# "}}</h2>
+{{else if starts . "## "}}<h3 lang="{{$lang}}">{{strip . "## "}}</h3>
+{{else if starts . "- "}}<ul lang="{{$lang}}">{{range lines .}}<li>{{strip . "- "}}</li>{{end}}</ul>
+{{else}}<p lang="{{$lang}}">{{.}}</p>{{end}}
+{{end}}</div></details></div>
+<footer style="margin-top:18px"><small>页面有效期 10 分钟。保存后可关闭此页。</small><button>保存设置</button></footer></form></main></html>

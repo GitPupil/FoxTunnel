@@ -1,5 +1,10 @@
 # FoxTunnel · Changelog
 
+## v2.3.0-rc.2 · 双语免责声明 / Bilingual disclaimer
+
+- 在中英文说明、设置页及两个平台的压缩包中加入双语免责声明，保留 MIT 许可证。
+- Added a bilingual disclaimer to both guides, the settings page and both platform archives. The MIT License remains unchanged.
+
 ## v2.3.0-rc.1 · 拥塞控制候选版 / Congestion control release candidate
 
 - 在托盘和设置页选择跟随服务器、CUBIC 或 BBR。指定算法会校验每条隧道，建连后恢复服务器默认值。

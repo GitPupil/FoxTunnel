@@ -144,3 +144,21 @@ func TestDocumentationPage(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestBilingualNotice(t *testing.T) {
+	var b bytes.Buffer
+	if err := form.Execute(&b, map[string]any{"Config": Config{Port: 1080}}); err != nil {
+		t.Fatal(err)
+	}
+	html := b.String()
+	for _, fragment := range []string{"仅限合法、获授权的用途", "For lawful, authorized use only", "<details>", "免责声明与使用规范", "Disclaimer and Acceptable Use", "MIT 许可证", "MIT License"} {
+		if !strings.Contains(html, fragment) {
+			t.Errorf("missing notice text %q", fragment)
+		}
+	}
+	for _, lang := range []string{"zh-CN", "en"} {
+		if strings.Count(html, `<h3 lang="`+lang+`">`) != 6 {
+			t.Errorf("incomplete notice for %s", lang)
+		}
+	}
+}

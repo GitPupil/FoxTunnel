@@ -21,12 +21,25 @@ import (
 //go:embed FoxTunnel.pac
 var pac string
 
+//go:embed DISCLAIMER.md
+var disclaimer string
+
+// The notice uses only headings, paragraphs and lists. Keep all text escaped
+// by html/template and use the same source as the downloadable archives.
+func noticeBlocks() []string {
+	return strings.Split(strings.TrimSpace(strings.ReplaceAll(disclaimer, "\r\n", "\n")), "\n\n")
+}
+
 //go:embed settings.html
 var page string
 var form = template.Must(template.New("settings").Funcs(template.FuncMap{
-	"options": func() []int { return []int{1, 4, 8, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16} },
-	"mode":    func(n int) string { return Config{Tunnels: n}.mode() },
-	"count":   func(c Config) int { return c.count() },
+	"noticeBlocks": noticeBlocks,
+	"starts":       strings.HasPrefix,
+	"strip":        strings.TrimPrefix,
+	"lines":        func(s string) []string { return strings.Split(s, "\n") },
+	"options":      func() []int { return []int{1, 4, 8, 2, 3, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16} },
+	"mode":         func(n int) string { return Config{Tunnels: n}.mode() },
+	"count":        func(c Config) int { return c.count() },
 }).Parse(page))
 
 type Profile struct {
