@@ -31,6 +31,8 @@ Sign in with a GitHub account that has access to this private repository. Each p
 | Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0-rc.1/FoxTunnel-Windows-x64.zip) | Tested on Windows |
 | macOS 13+, Intel and Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0-rc.1/FoxTunnel-macOS-Universal.zip) | Automated macOS UI checks passed |
 
+[Mac installation and SSH tests](https://github.com/GitPupil/FoxTunnel/actions/runs/51946635742) passed on Intel and Apple Silicon macOS 15 runners. Both installed the archive from this release, authenticated to temporary local SSH servers with keys and the native password dialog, and verified SOCKS5 forwarding and Firefox routing. Code signature and Gatekeeper checks failed on both architectures. macOS may block first launch after a browser download.
+
 Neither app carries a publisher signature. The Mac app has not been notarized by Apple. Before extracting, run the command for your platform in the download folder and compare the result with the matching entry in the checksum file.
 
 - Windows PowerShell　`Get-FileHash .\FoxTunnel-Windows-x64.zip -Algorithm SHA256`

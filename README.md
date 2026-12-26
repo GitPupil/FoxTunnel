@@ -31,6 +31,8 @@ FoxTunnel 使用系统 OpenSSH 在本机建立 SOCKS5 隧道。它可以单独�
 | Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0-rc.1/FoxTunnel-Windows-x64.zip) | 已在 Windows 测试 |
 | macOS 13+，Intel 和 Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0-rc.1/FoxTunnel-macOS-Universal.zip) | 已通过 macOS 界面自动化测试 |
 
+[Mac 安装与 SSH 验证](https://github.com/GitPupil/FoxTunnel/actions/runs/51946635742)在 Intel 和 Apple Silicon 的 macOS 15 运行器上通过。测试从此发布页下载安装包，安装后通过密钥和原生密码弹窗登录运行器内的临时 SSH 服务，并验证 SOCKS5 转发和 Firefox 路由。两种架构的代码签名和 Gatekeeper 评估均未通过，浏览器下载后首次启动可能被拦截。
+
 两个应用均无发行者证书签名，Mac 版未经过 Apple 公证。解压前可在下载目录运行以下命令，将结果与上方校验文件中同名文件的值逐字比对。
 
 - Windows PowerShell　`Get-FileHash .\FoxTunnel-Windows-x64.zip -Algorithm SHA256`
