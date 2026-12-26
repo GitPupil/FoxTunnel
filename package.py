@@ -16,6 +16,8 @@ def entry(z,path,b,mode=0o644):
     z.writestr(info,b,compress_type=zipfile.ZIP_DEFLATED)
 def common(z):
     for name in ['README.md','README.en.md','LICENSE','PRIVACY.md','DISCLAIMER.md','SECURITY.md','CHANGELOG.md','CONTRIBUTING.md',
+                 'ROADMAP.md','ci/ssh/README.md','ci/ui/README.md','ci/macos-integration/README.md',
+                 'docs/images/foxtunnel.svg','docs/images/demo-zh.gif','docs/images/demo-en.gif',
                  'docs/images/settings.png','docs/images/settings-en.png',
                  'docs/images/servers.png','docs/images/servers-en.png',
                  'docs/images/wizard.png','docs/images/wizard-en.png',

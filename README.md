@@ -1,10 +1,26 @@
-# FoxTunnel
-
-**从 Windows 托盘或 Mac 菜单栏开关 SSH 代理，让 Firefox 自动跟随。**
-
-[English](README.en.md) · [安全与隐私](SECURITY.md) · [版本记录](CHANGELOG.md) · [MIT 许可证](LICENSE)
+<p align="center">
+  <img src="docs/images/foxtunnel.svg" width="92" height="92" alt="FoxTunnel">
+</p>
+<h1 align="center">FoxTunnel</h1>
+<p align="center">在 Windows 托盘或 macOS 菜单栏管理 SSH 隧道，让 Firefox 自动切换代理。</p>
+<p align="center">
+  <a href="https://github.com/GitPupil/FoxTunnel/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/GitPupil/FoxTunnel?color=007969"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-35546b"></a>
+  <a href="https://github.com/GitPupil/FoxTunnel/actions/workflows/build.yml"><img alt="Build" src="https://github.com/GitPupil/FoxTunnel/actions/workflows/build.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/GitPupil/FoxTunnel/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/GitPupil/FoxTunnel/actions/workflows/codeql.yml/badge.svg?branch=main"></a>
+</p>
+<p align="center">
+  <strong><a href="https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-Windows-x64.zip">Windows x64</a> &nbsp; · &nbsp; <a href="https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-macOS-Universal.zip">macOS 13+ · Intel &amp; Apple Silicon</a></strong>
+</p>
+<p align="center"><a href="README.en.md">English</a> · <a href="#第一次使用">快速上手</a> · <a href="#常见问题">常见问题</a> · <a href="ROADMAP.md">路线图</a> · <a href="CONTRIBUTING.md">参与贡献</a></p>
 
 FoxTunnel 使用系统 OpenSSH 在本机建立 SOCKS5 隧道。它可以单独配置一个 Firefox 用户配置文件，无需安装浏览器扩展，也不改系统代理。程序由你手动启动，平时打开程序不会自动连接。
+
+需要自备已获授权的 SSH 服务器。两个安装包均无发行者证书签名，Mac 版未经 Apple 公证。 [安全说明](SECURITY.md) · [更新记录](CHANGELOG.md)
+
+![在 Windows 托盘或 macOS 菜单栏管理 SSH 隧道，让 Firefox 自动切换代理。](docs/images/demo-zh.gif)
+
+*操作演示使用虚构服务器、示例指纹和模拟流量。实际连接时请独立核对指纹。*
 
 > **免责声明与使用规范** · 仅限科研、教学、网络测试、远程办公等合法且获授权的用途。请遵守适用法律法规和服务条款，不得非法绕过访问限制、未经授权访问系统或侵犯他人权益。
 >
@@ -48,7 +64,12 @@ FoxTunnel 不提供代理节点、账号或密钥。请准备一台你有权使�
 
 退出旧版后再打开新版，原连接设置会保留。首次使用建议保留 **跟随服务器默认配置**，这个选项无需服务器管理权限。需要同时处理多条连接时，可先试 4 条隧道，点击托盘网速行查看各条隧道的负载。只有在你负责管理的 Linux 服务器上才考虑指定 BBR 或 CUBIC。
 
+<details>
+<summary>macOS 隧道监控，图中为模拟流量</summary>
+
 ![macOS 隧道监控，图中为模拟流量](docs/images/monitor.png)
+
+</details>
 
 *macOS 隧道监控，图中为模拟流量*
 
@@ -67,9 +88,19 @@ FoxTunnel 不提供代理节点、账号或密钥。请准备一台你有权使�
 5. 点击 **下一步 · Firefox**，核对浏览器配置和保存动作。发现配置时向导会预选自动切换。选择 **保持现状** 可跳过浏览器修改。更改代理模式后请完全退出 Firefox 并重开一次。
 6. 点击托盘或菜单栏里的 **开启代理**。如已允许出口查询，可选择 **用 Firefox 查看实际出口**，对照服务器公网 IP。自动模式下关闭代理后刷新页面，可能看到本地出口。已有长连接可能需要重新建立。
 
+<details>
+<summary>首次使用向导，示例指纹仅供演示</summary>
+
 ![首次使用向导，示例指纹仅供演示](docs/images/wizard.png)
 
+</details>
+
+<details>
+<summary>FoxTunnel 本机连接与 Firefox 设置页，使用示例地址</summary>
+
 ![FoxTunnel 本机连接与 Firefox 设置页，使用示例地址](docs/images/settings.png)
+
+</details>
 
 图中的域名、用户名和 IP 是示例值。“保持现状”会保留已有浏览器设置。设置页十分钟后失效，可以从菜单重新打开。
 
@@ -81,7 +112,12 @@ FoxTunnel 不提供代理节点、账号或密钥。请准备一台你有权使�
 
 每台服务器分别保存 SSH 参数、预期出口 IP、隧道数量和拥塞控制选项。所有服务器共用本机 SOCKS5 端口和 Firefox 设置，每次使用一台。密码不会跨服务器复用。降级前请备份 `connection.json`，旧版本保存设置时可能丢失备用配置。
 
+<details>
+<summary>管理备用服务器</summary>
+
 ![管理备用服务器](docs/images/servers.png)
+
+</details>
 
 ## 多隧道负载均衡
 
@@ -128,6 +164,14 @@ Firefox 始终连接同一个 SOCKS5 端口。每条隧道使用独立 SSH 进�
 
 ## 常见问题
 
+**需要把私钥发给项目维护者吗？** 不需要。使用你自己的账号和已获授权的服务器。私钥留在本机，管理员只需你的公钥。不要把私钥、密码或真实配置贴进 Issue。
+
+**为什么已连接却看不到出口 IP？** 第三方查询默认关闭。需要核对时在“隐私与使用须知”选择“仅手动”，保存后从托盘刷新。浏览器检测可能经本地网络直连。
+
+**关闭代理后 Firefox 会怎样？** 自动模式允许直连。禁止直连回退会阻断遵循代理规则的非回环网页请求。切换模式后请完全重启 Firefox，其他应用不受此设置保护。
+
+**重启电脑后怎么打开？** Windows 运行解压目录中的 `FoxTunnel.exe`，macOS 从应用程序打开 `FoxTunnel.app`。程序不注册开机自启，打开后从托盘或菜单栏手动连接。
+
 **本机诊断** 会检查标准安装位置的 OpenSSH、ssh-keyscan、curl、Firefox 和系统弹窗工具，并检查 Firefox 配置及已保存的端口。关闭代理后可用 **一键修复已保存设置** 替换被占用的端口并同步已托管的 Firefox 文件。完成后重启 Firefox。自定义文件会保留，缺失的软件需另行安装。也可在高级设置中点击 **自动选择**，保存后生效。
 
 **开启后 Firefox 仍显示本地 IP？** 在 `about:profiles` 核对所选配置。首次应用后完全退出并重开 Firefox，再建立新连接。自动模式在代理不可用时允许直连。
@@ -137,6 +181,12 @@ Firefox 始终连接同一个 SOCKS5 端口。每条隧道使用独立 SSH 进�
 **增加隧道后单个下载仍然慢？** 一条连接只走一条隧道。多隧道更适合并发请求，可先在监控页查看各条隧道的负载再调整数量。
 
 [桌面界面自动测试](https://github.com/GitPupil/FoxTunnel/actions/workflows/ui.yml) 可手动运行，使用模拟隧道检查菜单命令、双语页面和 Firefox 路由。安装包信任提示和真实 SSH 服务器连接需另行验证。
+
+## 自动验证与路线图
+
+- [真实 SSH 与稳定性测试](ci/ssh/README.md)使用临时服务器核对登录、重连、并发请求和资源释放。
+- [CodeQL](https://github.com/GitPupil/FoxTunnel/actions/workflows/codeql.yml) 检查 Go、Python 和工作流代码。[govulncheck](https://github.com/GitPupil/FoxTunnel/actions/workflows/go-vuln.yml) 覆盖 Windows x64、Mac Intel 与 Apple Silicon。Dependabot 每周检查依赖更新。
+- [查看开发路线图](ROADMAP.md) · [提交功能建议](https://github.com/GitPupil/FoxTunnel/issues/new/choose)
 
 ## 从源码构建
 

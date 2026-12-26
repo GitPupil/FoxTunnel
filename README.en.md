@@ -1,10 +1,26 @@
-# FoxTunnel
-
-**Switch an SSH SOCKS5 tunnel from the Windows tray or macOS menu bar and let Firefox follow.**
-
-[简体中文](README.md) · [Security and privacy](SECURITY.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+<p align="center">
+  <img src="docs/images/foxtunnel.svg" width="92" height="92" alt="FoxTunnel">
+</p>
+<h1 align="center">FoxTunnel</h1>
+<p align="center">Manage SSH tunnels from the Windows tray or macOS menu bar and switch Firefox proxy settings automatically.</p>
+<p align="center">
+  <a href="https://github.com/GitPupil/FoxTunnel/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/GitPupil/FoxTunnel?color=007969"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-35546b"></a>
+  <a href="https://github.com/GitPupil/FoxTunnel/actions/workflows/build.yml"><img alt="Build" src="https://github.com/GitPupil/FoxTunnel/actions/workflows/build.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/GitPupil/FoxTunnel/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/GitPupil/FoxTunnel/actions/workflows/codeql.yml/badge.svg?branch=main"></a>
+</p>
+<p align="center">
+  <strong><a href="https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-Windows-x64.zip">Windows x64</a> &nbsp; · &nbsp; <a href="https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-macOS-Universal.zip">macOS 13+ · Intel &amp; Apple Silicon</a></strong>
+</p>
+<p align="center"><a href="README.md">简体中文</a> · <a href="#set-up-firefox">Quick start</a> · <a href="#troubleshooting">FAQ</a> · <a href="ROADMAP.md#english">Roadmap</a> · <a href="CONTRIBUTING.md#english">Contribute</a></p>
 
 FoxTunnel uses system OpenSSH and a per-profile Firefox PAC file. No browser extension or system proxy change is required. It starts manually and stays disconnected on normal launch. FoxTunnel supports English and Simplified Chinese.
+
+Bring an authorized SSH server. Neither archive contains a publisher-signed app and the Mac app is not notarized. [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
+
+![Manage SSH tunnels from the Windows tray or macOS menu bar and switch Firefox proxy settings automatically.](docs/images/demo-en.gif)
+
+*The demo uses a fictional host, sample fingerprint and simulated traffic. Verify your real fingerprint independently.*
 
 > **Disclaimer and acceptable use** · Use FoxTunnel only for lawful, authorized purposes such as research, education, network testing and remote work. Follow applicable laws and service terms. Do not unlawfully bypass access controls, access systems without permission or violate the rights of others.
 >
@@ -48,7 +64,12 @@ Neither app carries a publisher signature. The Mac app has not been notarized by
 
 Quit the old app first. FoxTunnel keeps your connection settings. Leave **Server default** selected for ordinary SSH accounts. For multiple concurrent connections, try four tunnels and click the speed row to see how traffic is distributed. Select BBR or CUBIC only on a Linux server you administer.
 
+<details>
+<summary>Live monitor on Windows with simulated traffic</summary>
+
 ![Live monitor on Windows with simulated traffic](docs/images/monitor-en.png)
+
+</details>
 
 *Live monitor on Windows with simulated traffic*
 
@@ -67,9 +88,19 @@ FoxTunnel saves the choice in `language.txt` next to the connection file. No for
 5. Select **Next · Firefox**. Verify the profile and action before saving. Automatic switching is preselected when a profile exists. Select **Keep current settings** to skip browser changes. After changing the proxy mode, fully quit and restart Firefox once.
 6. Select **Start proxy** (connect). If IP checks are enabled, use **Check exit IP in Firefox** to check the browser exit IP. In automatic switching mode, select **Stop proxy** (disconnect) and reload the same page to check the direct route. Existing connections may need to be reopened.
 
+<details>
+<summary>First-run wizard with example data</summary>
+
 ![First-run wizard with example data](docs/images/wizard-en.png)
 
+</details>
+
+<details>
+<summary>FoxTunnel settings page with example data</summary>
+
 ![FoxTunnel settings page with example data](docs/images/settings-en.png)
+
+</details>
 
 The example hostname and IP are placeholders. The local settings page expires after ten minutes.
 
@@ -81,7 +112,12 @@ The example hostname and IP are placeholders. The local settings page expires af
 
 Each entry retains its own SSH details, expected IP, tunnel count and congestion mode. All share the same local SOCKS5 port and Firefox settings. Only one server is selected at a time. Secrets are never copied between entries. Back up `connection.json` before downgrading. Older builds may discard secondary entries on save.
 
+<details>
+<summary>Managing a secondary server</summary>
+
 ![Managing a secondary server](docs/images/servers-en.png)
+
+</details>
 
 ## Load balancing
 
@@ -125,6 +161,14 @@ Automatic mode manages `user.js` and `FoxTunnel.pac` in the selected Firefox pro
 
 ## Troubleshooting
 
+**Do I send my private key to the maintainer?** No. Use your own authorized server and account. Keep the private key on your device. The administrator only needs your public key. Never paste credentials or real settings in an issue.
+
+**Why is the tunnel ready without an exit IP?** Third-party checks default to off. Select **Manual only** under **Privacy & acceptable use**, save and refresh from the tray. A browser check may use your direct route.
+
+**What happens when I stop the proxy?** Automatic mode permits direct access. Block direct fallback stops non-loopback web requests following Firefox proxy rules. Fully restart Firefox after changing modes. Other apps remain outside its scope.
+
+**How do I open it after restarting my computer?** Run the extracted `FoxTunnel.exe` on Windows or open `FoxTunnel.app` from Applications on macOS. FoxTunnel does not register for startup. Start the proxy manually from the tray or menu bar.
+
 **Local diagnostics** checks standard locations for OpenSSH, ssh-keyscan, curl, Firefox and the system dialog tool. It checks Firefox profiles and the saved port. With the proxy stopped, **Repair saved settings** replaces an occupied port and synchronizes managed Firefox files. Restart Firefox afterwards. Custom files stay untouched. Install missing software separately. Use **Auto-select** in advanced settings to choose a port before saving.
 
 **Firefox still uses the direct route.** Check the selected profile in `about:profiles`, restart Firefox after applying the settings and open a new connection. Automatic mode permits direct traffic when the proxy is unavailable.
@@ -134,6 +178,12 @@ Automatic mode manages `user.js` and `FoxTunnel.pac` in the selected Firefox pro
 **Why is one download still slow?** Each connection uses one tunnel. Extra tunnels can help concurrent requests. Compare speeds in the monitor before increasing the count.
 
 [Desktop UI checks](https://github.com/GitPupil/FoxTunnel/actions/workflows/ui.yml) run manually with simulated tunnels. They cover menu commands, bilingual pages and Firefox routing. They do not verify installer trust or a live SSH server.
+
+## Automated checks and roadmap
+
+- [SSH and stability tests](ci/ssh/README.md) use disposable servers to check login, reconnection, parallel requests and resource cleanup.
+- [CodeQL](https://github.com/GitPupil/FoxTunnel/actions/workflows/codeql.yml) analyzes Go, Python and Actions workflows. [govulncheck](https://github.com/GitPupil/FoxTunnel/actions/workflows/go-vuln.yml) covers Windows x64 and both Mac architectures. Dependabot checks weekly for updates.
+- [Roadmap](ROADMAP.md#english) · [Suggest a feature](https://github.com/GitPupil/FoxTunnel/issues/new/choose)
 
 ## Build from source
 

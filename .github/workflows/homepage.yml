@@ -1,0 +1,25 @@
+name: Project homepage
+on:
+  push:
+    branches: [main]
+    paths: ['*.md', 'docs/**', 'ci/**/README.md', 'ci/check_home.py', '.github/workflows/homepage.yml']
+  pull_request:
+    paths: ['*.md', 'docs/**', 'ci/**/README.md', 'ci/check_home.py', '.github/workflows/homepage.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: python3 ci/check_home.py
+      - name: Verify public v2.6.0 checksum manifest
+        run: |
+          curl --fail --silent --show-error --location --retry 3 https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-SHA256SUMS.txt -o "$RUNNER_TEMP/manifest"
+          echo "00a60475bde3c25e370fa3dd419ff678cee478667d4bb779f3c7ae084032b2c0  $RUNNER_TEMP/manifest" | sha256sum --check
