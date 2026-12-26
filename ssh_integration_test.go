@@ -48,9 +48,9 @@ func TestHostedSSH(t *testing.T) {
 	mode := os.Getenv("FOX_TEST_CASE")
 	if mode == "password" {
 		// Supply the test value instead of showing a dialog. SSH uses the real one-shot askpass channel.
-		secret, e := os.ReadFile(filepath.Join(dir, "password"))
-		if e != nil {
-			t.Fatal(e)
+		secret, e := io.ReadAll(io.LimitReader(os.Stdin, 1024))
+		if e != nil || len(secret) != 48 {
+			t.Fatal("missing disposable credential")
 		}
 		c.User = "passtest"
 		c.Key = ""

@@ -166,7 +166,7 @@ async def transfer(proxy, url, expected):
 
 
 @contextlib.asynccontextmanager
-async def application(tmp, endpoint, proxy, count=1, password=False):
+async def application(tmp, endpoint, proxy, count=1, use_dialog=False):
     cfg = tmp / 'Library/Application Support/FoxTunnel/connection.json'
     cfg.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     # Acknowledge the notice in the disposable profile without enabling third-party checks.
@@ -176,7 +176,7 @@ async def application(tmp, endpoint, proxy, count=1, password=False):
     key.write_bytes(endpoint.user_key.export_private_key('openssh'))
     key.chmod(0o600)
     cfg.write_text(json.dumps(dict(Host=LOCAL, SSHPort=endpoint.port, Port=proxy, Tunnels=count,
-        User='passtest' if password else 'keytest', Password=password, Key='' if password else str(key))))
+        User='passtest' if use_dialog else 'keytest', Password=bool(use_dialog), Key='' if use_dialog else str(key))))
     async with process([BIN, '--connect'], dict(os.environ, HOME=str(tmp))) as p:
         yield p
     await wait_for(lambda: not endpoint.live, 10)
@@ -193,11 +193,10 @@ async def password_check(tmp, endpoint, proxy, url):
     stage = 'System OpenSSH password login and SOCKS5 / 系统 SSH 密码登录及转发'
     # Separate control. No shell access on the server, only our local HTTP destination.
     helper = tmp / 'askpass'
-    helper.write_text('#!/bin/sh\nexec /bin/cat "$HOME/password"\n')
+    helper.write_text('#!/bin/sh\necho "$FOX_TEST_VALUE"\n')
     helper.chmod(0o700)
-    (tmp / 'password').write_text(endpoint.password + '\n')
     env = dict(os.environ, HOME=str(tmp), SSH_ASKPASS=str(helper), SSH_ASKPASS_REQUIRE='force',
-               DISPLAY='foxtunnel')
+               DISPLAY='foxtunnel', FOX_TEST_VALUE=endpoint.password)
     cmd = ['/usr/bin/ssh','-F','none','-NT','-D',f'{LOCAL}:{proxy}','-p',str(endpoint.port),
            '-o','StrictHostKeyChecking=yes','-o','ExitOnForwardFailure=yes',
            '-o','PreferredAuthentications=password','-o','NumberOfPasswordPrompts=1',
@@ -215,9 +214,9 @@ async def password_check(tmp, endpoint, proxy, url):
         record(stage, 'SKIP · no Accessibility / 无辅助功能权限')
         return
     # Address only the named dialog of this test process. Never send global keystrokes.
-    async with application(tmp, endpoint, proxy, password=True) as app:
+    async with application(tmp, endpoint, proxy, use_dialog=True) as app:
         script = """
-        set secretValue to read POSIX file (system attribute "TEST_DIALOG_FILE") before linefeed
+        set secretValue to system attribute "FOX_TEST_VALUE"
         tell application "System Events"
             repeat 40 times
                 repeat with proc in (application processes whose name is "osascript")
@@ -235,7 +234,7 @@ async def password_check(tmp, endpoint, proxy, url):
         end tell
         """
         result = await asyncio.to_thread(subprocess.run, ['/usr/bin/osascript','-e',script],
-            env=dict(os.environ, TEST_DIALOG_FILE=str(tmp / "password")), capture_output=True,timeout=20)
+            env=dict(os.environ, FOX_TEST_VALUE=endpoint.password), capture_output=True,timeout=20)
         if result.returncode:
             record(stage, 'SKIP · dialog not controllable / 弹窗无法操作')
             return

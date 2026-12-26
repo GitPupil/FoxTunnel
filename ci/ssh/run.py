@@ -24,7 +24,6 @@ async def run(tmp, ep, known, original, duration):
     subprocess.run([keygen, '-q', '-t', 'ed25519', '-N', '', '-C', 'fixture', '-f', key], check=True)
     ep.user_key = asyncssh.read_private_key(key)
     subprocess.run([keygen, '-y', '-f', key], check=True, stdout=subprocess.DEVNULL)
-    (tmp / 'password').write_text(ep.password)
     for mode in ('reject', 'password', 'pool'):
         with socket.socket() as sock:
             sock.bind((LOCAL, 0))
@@ -38,9 +37,11 @@ async def run(tmp, ep, known, original, duration):
         env = dict(os.environ, FOX_TEST_HOME=str(tmp), FOX_TEST_CASE=mode)
         print('Case:', mode, flush=True)
         proc = await asyncio.create_subprocess_exec(
-            exe, '-test.v', '-test.run=^TestHostedSSH$', '-test.timeout=70m', env=env)
+            exe, '-test.v', '-test.run=^TestHostedSSH$', '-test.timeout=70m', env=env, stdin=asyncio.subprocess.PIPE)
         try:
-            result = await asyncio.wait_for(proc.wait(), 120 + (duration if mode == 'pool' else 0))
+            payload = ep.password.encode() if mode == 'password' else b''
+            await asyncio.wait_for(proc.communicate(payload), 120 + (duration if mode == 'pool' else 0))
+            result = proc.returncode
         finally:
             if proc.returncode is None:
                 proc.kill()
