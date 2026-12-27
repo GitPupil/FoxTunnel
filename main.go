@@ -40,11 +40,57 @@ func load() (Config, error) {
 	book, err := loadBook()
 	return book.Config, err
 }
-func (c Config) key() string {
-	if strings.HasPrefix(c.Key, "~/") {
-		return filepath.Join(home, c.Key[2:])
+
+// Split before cleaning so a parent component cannot disappear during expansion.
+// Absolute keys may live outside the home directory on a user-selected drive.
+func keyLocation(raw string) (root, name string) {
+	if strings.ContainsAny(raw, "\x00\r\n%") || strings.Contains(raw, "${") {
+		return "", "" // SSH can expand tokens after validation.
 	}
-	return c.Key
+	path := filepath.FromSlash(raw)
+	sep := string(filepath.Separator)
+	switch {
+	case strings.HasPrefix(raw, "~/"):
+		root, name = home, path[2:]
+	case !filepath.IsAbs(path):
+		return "", ""
+	case filepath.Separator == '/':
+		root, name = "/", path[1:]
+	default:
+		// Only drive-letter paths, never UNC shares or device namespaces.
+		drive := filepath.VolumeName(path)
+		if len(drive) != 2 || drive[1] != ':' || len(path) < 3 {
+			return "", ""
+		}
+		const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+		i := strings.IndexByte(letters, drive[0])
+		if i < 0 {
+			return "", ""
+		}
+		root, name = letters[i:i+1]+":"+sep, path[3:]
+	}
+	if !filepath.IsAbs(root) || !filepath.IsLocal(name) || strings.Contains(sep+name+sep, sep+".."+sep) {
+		return "", ""
+	}
+	return root, filepath.Clean(name)
+}
+
+func (c Config) key() string {
+	return filepath.Join(keyLocation(c.Key))
+}
+
+func regularKey(raw string) bool {
+	root, name := keyLocation(raw)
+	if name == "" {
+		return false
+	}
+	dir, err := os.OpenRoot(root)
+	if err != nil {
+		return false
+	}
+	defer dir.Close()
+	info, err := dir.Stat(name)
+	return err == nil && info.Mode().IsRegular()
 }
 func (c Config) count() int {
 	if c.Tunnels == 0 {
@@ -82,11 +128,8 @@ func (c Config) validate() error {
 	if c.Password && (c.User == "" || c.Key != "") {
 		return errors.New("密码登录需要用户名，请勿同时指定私钥")
 	}
-	if c.Key != "" {
-		f, e := os.Stat(c.key())
-		if e != nil || !filepath.IsAbs(c.key()) || !f.Mode().IsRegular() {
-			return errors.New("找不到私钥，请填写本机完整路径或使用 ~/.ssh/…")
-		}
+	if c.Key != "" && !regularKey(c.Key) {
+		return errors.New("私钥路径无效或无法访问，请选择本机文件或使用 ~/.ssh/…")
 	}
 	return nil
 }

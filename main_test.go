@@ -53,6 +53,40 @@ func TestFirefox(t *testing.T) {
 		t.Fatal(string(b))
 	}
 }
+func TestPrivateKeyLocation(t *testing.T) {
+	oldHome := home
+	home = t.TempDir()
+	t.Cleanup(func() { home = oldHome })
+	folder := filepath.Join(home, ".ssh")
+	if err := os.Mkdir(folder, 0700); err != nil {
+		t.Fatal(err)
+	}
+	key := filepath.Join(folder, "测试 key")
+	if err := os.WriteFile(key, []byte("fixture"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	c := Config{Host: "example.test", Port: 1080}
+	for _, c.Key = range []string{key, filepath.ToSlash(key), "~/.ssh/测试 key"} {
+		if err := c.validate(); err != nil {
+			t.Fatalf("%q: %v", c.Key, err)
+		}
+		args := c.args()
+		if i := slices.Index(args, "-i"); i < 0 || args[i+1] != key {
+			t.Fatalf("unexpected identity argument: %v", args)
+		}
+	}
+	for _, c.Key = range []string{folder, "~/.ssh/missing", "relative", "~/../key", "~/.ssh/../.ssh/测试 key", home + "/../key", key + "\x00"} {
+		if c.validate() == nil {
+			t.Errorf("accepted %q", c.Key)
+		}
+	}
+	for _, raw := range []string{`\\server\share\key`, `\\?\C:\key`, "//server/share/key", "C:key", "~/%h", "~/${HOME}/key", "~/key\n", "~/../key", home + "/a/../key"} {
+		if _, name := keyLocation(raw); name != "" {
+			t.Errorf("unsafe path reached filesystem check: %q", raw)
+		}
+	}
+}
+
 func TestConfig(t *testing.T) {
 	c := Config{Host: "example.test", Port: 1080}
 	if e := c.validate(); e != nil {
