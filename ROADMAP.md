@@ -4,7 +4,7 @@
 
 ## 简体中文
 
-**当前版本** · [v2.6.1](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.1) 支持 Windows 和 macOS，提供 SSH 连接向导、多服务器配置、负载均衡、Firefox 代理切换和双语隐私设置。
+**当前版本** · [v2.6.2](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.2) 支持 Windows 和 macOS，提供 SSH 连接向导、多服务器配置、负载均衡、Firefox 代理切换和双语隐私设置。
 
 **持续维护**
 
@@ -25,7 +25,7 @@
 
 ## English
 
-**Current release** · [v2.6.1](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.1) supports Windows and macOS with guided SSH setup, multiple server profiles, load balancing, Firefox proxy switching and bilingual privacy controls.
+**Current release** · [v2.6.2](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.2) supports Windows and macOS with guided SSH setup, multiple server profiles, load balancing, Firefox proxy switching and bilingual privacy controls.
 
 **Ongoing maintenance**
 

@@ -1,7 +1,7 @@
 # macOS release integration
 
 Run **macOS release integration** manually from `main`. The two hosted
-macOS jobs (15 by default, 26 optional) install the original v2.6.1 Universal ZIP under the runner's
+macOS jobs (15 by default, 26 optional) install the original v2.6.2 Universal ZIP under the runner's
 ~/Applications, check the pinned SHA-256, version, architectures and executable,
 then launch the installed binary with --connect. No rebuilding, signing, or
 Gatekeeper configuration changes. Signature and OS policy assessments are

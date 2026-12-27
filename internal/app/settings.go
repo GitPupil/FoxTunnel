@@ -2,6 +2,7 @@ package app
 
 import (
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -25,7 +26,9 @@ func noticeBlocks() []string {
 	return strings.Split(strings.TrimSpace(strings.ReplaceAll(assets.Disclaimer, "\r\n", "\n")), "\n\n")
 }
 
-var languageFuncs = template.FuncMap{"language": currentLanguage, "english": english}
+// Only the embedded project asset is allowed in this data URL.
+var logoURL = template.URL("data:image/svg+xml;base64," + base64.StdEncoding.EncodeToString(assets.Logo))
+var languageFuncs = template.FuncMap{"logo": func() template.URL { return logoURL }, "language": currentLanguage, "english": english}
 var form = template.Must(template.New("settings").Funcs(languageFuncs).Funcs(template.FuncMap{
 	"noticeBlocks": noticeBlocks,
 	"starts":       strings.HasPrefix,
@@ -92,7 +95,7 @@ func ffroot() string {
 	return filepath.Join(base, "Mozilla", "Firefox")
 }
 func matchesPrefs(data, want string) bool {
-	return data == want || data == strings.ReplaceAll(want, "FoxTunnel", "AliyunTray")
+	return data == want || data == legacyName(want)
 }
 func prefs(p string, auto bool) string {
 	name := filepath.ToSlash(filepath.Join(p, "FoxTunnel.pac"))
@@ -282,7 +285,7 @@ func openLocalPage(monitorOnly bool) {
 			case path:
 				nonce := rand.Text()
 				w.Header().Set("Content-Type", "text/html; charset=utf-8")
-				w.Header().Set("Content-Security-Policy", "default-src 'none'; connect-src 'self'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
+				w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src data:; connect-src 'self'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
 				dashboard.Execute(w, nonce)
 			case path + "/data":
 				w.Header().Set("Content-Type", "application/json")
@@ -300,7 +303,7 @@ func openLocalPage(monitorOnly bool) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Referrer-Policy", "same-origin")
 		nonce := rand.Text()
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; connect-src 'self'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src data:; connect-src 'self'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
 		note := ""
 		if r.Method == "POST" {
 			if r.Header.Get("Origin") != origin {

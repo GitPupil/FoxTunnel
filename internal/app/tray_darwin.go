@@ -2,11 +2,14 @@ package app
 
 import (
 	"context"
-	"github.com/ebitengine/purego"
-	"github.com/ebitengine/purego/objc"
+	"encoding/base64"
 	"os/exec"
 	"runtime"
 	"time"
+
+	assets "foxtunnel"
+	"github.com/ebitengine/purego"
+	"github.com/ebitengine/purego/objc"
 )
 
 func systemLanguage() string {
@@ -42,6 +45,24 @@ func str(s string) objc.ID { return cls("NSString").Send(sel("stringWithUTF8Stri
 var items []objc.ID
 var button objc.ID
 var last = View{Color: -1}
+var statusImages = map[string]objc.ID{}
+
+// Cocoa copies the PNG bytes. Keep one NSImage per state for the tray lifetime.
+func statusImage(state string) objc.ID {
+	if img := statusImages[state]; img != 0 {
+		return img
+	}
+	encoded := base64.StdEncoding.EncodeToString(assets.TrayIcon(state))
+	data := cls("NSData").Send(sel("alloc")).Send(sel("initWithBase64EncodedString:options:"), str(encoded), uintptr(0))
+	img := cls("NSImage").Send(sel("alloc")).Send(sel("initWithData:"), data)
+	data.Send(sel("release"))
+	if img != 0 {
+		img.Send(sel("setSize:"), struct{ Width, Height float64 }{18, 18})
+		img.Send(sel("setTemplate:"), false)
+		statusImages[state] = img
+	}
+	return img
+}
 
 func tick(_ objc.ID, _ objc.SEL, _ objc.ID) {
 	v := snapshot()
@@ -49,7 +70,12 @@ func tick(_ objc.ID, _ objc.SEL, _ objc.ID) {
 		return
 	}
 	last = v
-	button.Send(sel("setTitle:"), str([]string{"⚪", "🟠", "🟢"}[v.Color]+" SSH"))
+	if image := statusImage(v.trayState()); image != 0 {
+		button.Send(sel("setImage:"), image)
+	} else {
+		button.Send(sel("setTitle:"), str("SSH"))
+	}
+	button.Send(sel("setAccessibilityLabel:"), str("FoxTunnel · "+v.Language.text(v.Status)))
 	button.Send(sel("setToolTip:"), str(v.Language.text(v.Status)+"  "+v.IP))
 	for i, item := range items {
 		label, on := v.label(i)

@@ -281,6 +281,7 @@ func Run() {
 		view.Status = "请配置连接"
 		go openSettings()
 	} else {
+		migrateLegacyFirefox(profiles(ffroot()), c.Port)
 		if !privacy.valid() {
 			go openSettings()
 		}

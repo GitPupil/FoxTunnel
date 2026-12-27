@@ -21,8 +21,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 ci/check_home.py
-      - name: Verify public v2.6.1 checksum manifest
-        if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'v2.6.1'
+      - name: Verify public v2.6.2 checksum manifest
+        if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'v2.6.2'
         run: |
-          curl --fail --silent --show-error --location --retry 3 https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.1/FoxTunnel-SHA256SUMS.txt -o "$RUNNER_TEMP/manifest"
-          echo "dc175e45da50bdfc15e58fdbbcd131f3d789921119f895af9f4288206c27b87c  $RUNNER_TEMP/manifest" | sha256sum --check
+          curl --fail --silent --show-error --location --retry 3 https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.2/FoxTunnel-SHA256SUMS.txt -o "$RUNNER_TEMP/manifest"
+          echo "da59b6f71f03a0396649e04d01a7b11c141596f8b4a92df7128c76596ed9164a  $RUNNER_TEMP/manifest" | sha256sum --check

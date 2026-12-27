@@ -1,6 +1,6 @@
 # FoxTunnel 隐私政策
 
-适用于 Windows 和 macOS 的 FoxTunnel 2.6.1 正式版。维护者为 GitPupil。本文说明从本项目取得的客户端行为。第三方修改版、服务器运营者和浏览器有各自的数据处理方式。
+适用于 Windows 和 macOS 的 FoxTunnel 2.6.2 正式版。维护者为 GitPupil。本文说明从本项目取得的客户端行为。第三方修改版、服务器运营者和浏览器有各自的数据处理方式。
 
 ## 本机数据
 
@@ -9,6 +9,8 @@
 Windows 使用 %APPDATA%\FoxTunnel，Mac 使用 ~/Library/Application Support/FoxTunnel。connection.json 保存服务器名称、地址、用户名、端口、密钥路径、认证方式、预期出口和隧道选项。language.txt 保存语言，privacy.json 保存告知版本、出口查询选择及本地修订标识。这些文件没有应用层加密。请保护操作系统账户和备份。删除服务器配置不会删除密钥或 SSH 信任记录。
 
 私钥由系统 SSH 客户端使用。密码仅在系统弹窗输入，供一次测试或本次代理会话的隧道使用，结束时释放。FoxTunnel 不把密码或私钥内容写入配置，不向维护者发送凭据。仅把密码用于可信的目标服务器。确认主机公钥会更新 ~/.ssh/known_hosts。浏览器配置变更会写入所选 Firefox 配置目录的 user.js，自动切换还会写入 FoxTunnel.pac。
+
+启动时，程序只自动迁移与已保存端口匹配的旧版托管配置。备份保存在本机 FoxTunnel 配置目录的 Backups/Firefox-* 下，可能包含本机配置路径。请勿公开，确认迁移成功后可自行删除备份。
 
 ## 网络请求与接收方
 
@@ -30,7 +32,7 @@ Windows 使用 %APPDATA%\FoxTunnel，Mac 使用 ~/Library/Application Support/Fo
 
 # FoxTunnel Privacy Policy
 
-This notice covers FoxTunnel 2.6.1 for Windows and macOS maintained by GitPupil. Modified distributions, server operators and browsers have their own practices.
+This notice covers FoxTunnel 2.6.2 for Windows and macOS maintained by GitPupil. Modified distributions, server operators and browsers have their own practices.
 
 ## Local data
 
@@ -39,6 +41,8 @@ No account is required. The app includes no ads, usage analytics or crash upload
 Windows stores files under %APPDATA%\FoxTunnel and Mac under ~/Library/Application Support/FoxTunnel. connection.json contains server names, addresses, usernames, ports, key paths, authentication methods, expected IPs and tunnel options. language.txt stores language. privacy.json holds the notice version, exit check preference and local revision identifier. These files have no application-level encryption. Protect your OS account and backups. Removing a server keeps its key files and SSH trust records.
 
 The system SSH client uses private keys. Enter passwords only in the system dialog for trusted servers. Passwords are used for a test or the current proxy session and released at the end. FoxTunnel does not store passwords or private key contents in configuration or send credentials to the maintainer. Host confirmation updates ~/.ssh/known_hosts. Browser changes write user.js in the chosen Firefox profile. Automatic switching also writes FoxTunnel.pac.
+
+At startup, only recognized legacy profiles matching the saved port are automatically migrated. Backups under Backups/Firefox-* in the local FoxTunnel configuration directory may contain local profile paths. Keep them private and delete them if desired after verifying the migration.
 
 ## Requests and recipients
 

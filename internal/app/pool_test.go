@@ -23,8 +23,13 @@ func TestPoolSettings(t *testing.T) {
 	if err != nil || c.count() != 1 {
 		t.Fatal("legacy settings should select one tunnel")
 	}
+	// A running desktop instance may already be using the default port.
+	port := freePort(0)
+	if port == 0 {
+		t.Fatal("no free loopback port")
+	}
 	for _, n := range []int{0, -1, 17, 1, 4, 8, 12, 16} {
-		values := url.Values{"host": {"test.example"}, "port": {"1080"}, "tunnels": {strconv.Itoa(n)}}
+		values := url.Values{"host": {"test.example"}, "port": {strconv.Itoa(port)}, "tunnels": {strconv.Itoa(n)}}
 		r := httptest.NewRequest("POST", "/", strings.NewReader(values.Encode()))
 		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		_, err := save(r, nil)

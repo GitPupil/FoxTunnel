@@ -6,6 +6,21 @@ import (
 	"unsafe"
 )
 
+func InspectIcon(data []byte) {
+	path, err := iconBytesToFilePath(data)
+	if err != nil {
+		panic(err)
+	}
+	wt.muLoadedImages.RLock()
+	want := wt.loadedImages[path]
+	wt.muLoadedImages.RUnlock()
+	wt.muNID.Lock()
+	defer wt.muNID.Unlock()
+	if want == 0 || wt.nid.Icon != want {
+		panic("Win32 tray icon mismatch")
+	}
+}
+
 func Inspect(item *MenuItem, want string, enabled bool) {
 	user := syscall.NewLazyDLL("user32.dll")
 	var buf [256]uint16

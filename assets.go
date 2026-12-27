@@ -4,6 +4,9 @@ package foxtunnel
 
 import _ "embed"
 
+//go:embed docs/images/foxtunnel.svg
+var Logo []byte
+
 //go:embed ui/FoxTunnel.pac
 var PAC string
 

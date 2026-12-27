@@ -10,7 +10,7 @@
   <a href="https://github.com/GitPupil/FoxTunnel/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/GitPupil/FoxTunnel/actions/workflows/codeql.yml/badge.svg?branch=main"></a>
 </p>
 <p align="center">
-  <strong><a href="https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.1/FoxTunnel-Windows-x64.zip">Windows x64</a> &nbsp; · &nbsp; <a href="https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.1/FoxTunnel-macOS-Universal.zip">macOS 13+ · Intel &amp; Apple Silicon</a></strong>
+  <strong><a href="https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.2/FoxTunnel-Windows-x64.zip">Windows x64</a> &nbsp; · &nbsp; <a href="https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.2/FoxTunnel-macOS-Universal.zip">macOS 13+ · Intel &amp; Apple Silicon</a></strong>
 </p>
 <p align="center"><a href="README.en.md">English</a> · <a href="#第一次使用">快速上手</a> · <a href="#常见问题">常见问题</a> · <a href="ROADMAP.md">路线图</a> · <a href="CONTRIBUTING.md">参与贡献</a></p>
 
@@ -40,20 +40,22 @@ FoxTunnel 不提供代理节点、账号或密钥。请准备一台你有权使�
 
 如需断线时停止网页访问，在 Firefox 配置中选择 **禁止直连回退**，保存并完全重启 Firefox。该规则仅覆盖所选配置中遵循代理规则的网页请求，保留本机回环访问。它不能阻止其他应用、WebRTC 或浏览器绕过代理的流量。恢复原行为可改选自动切换并重启 Firefox。
 
-## 下载正式版 v2.6.1
+## 下载正式版 v2.6.2
 
-本次更新加强了 SSH 私钥路径检查。升级后若提示路径无效，请重新选择本机私钥文件，使用绝对路径或 `~/.ssh/…`。请避免使用网络共享路径、`..`、`%` 或 `${…}`。连接设置和隐私偏好会保留。
+Windows 程序和快捷方式、Mac 应用、托盘、设置页、监控页和浏览器标签页统一使用狐狸图标。托盘灰色表示关闭，橙色表示连接中、检测中或部分可用，绿色表示就绪，红色表示连接失败或恢复异常。
+
+首次识别出与已保存端口匹配的旧版 AliyunTray 托管配置时，先备份再迁移，保留原有自动或手动模式及旧 PAC。自定义或冲突文件不自动覆盖。迁移后请完全退出并重新打开 Firefox。 修复旧版配置和 PAC 换行差异导致的诊断误报。隐私面板保存成功后自动收起，第三方出口 IP 查询仍默认关闭。
 
 第三方出口 IP 查询默认关闭，Firefox 自动切换仍允许直连。需要断线时停止网页访问，请选择“禁止直连回退”并完全重启 Firefox。
 
-[中英文发布说明](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.1) · [SHA-256 校验文件](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.1/FoxTunnel-SHA256SUMS.txt)
+[中英文发布说明](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.2) · [SHA-256 校验文件](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.2/FoxTunnel-SHA256SUMS.txt)
 
 从下表对应的 GitHub Release 下载。每个平台只需一个安装包，内含简体中文和英文。升级时先退出旧版，再解压并启动新版。原有连接设置会保留，首次启动默认跟随系统语言。
 
 | 平台 | 安装包 | 验证记录 |
 | --- | --- | --- |
-| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.1/FoxTunnel-Windows-x64.zip) | [Windows 校验与重编译](https://github.com/GitPupil/FoxTunnel/actions/workflows/windows-release.yml) |
-| macOS 13+，Intel 和 Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.1/FoxTunnel-macOS-Universal.zip) | [Mac 安装与 SSH 登录](https://github.com/GitPupil/FoxTunnel/actions/workflows/macos-integration.yml) |
+| Windows x64 | [FoxTunnel-Windows-x64.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.2/FoxTunnel-Windows-x64.zip) | [Windows 校验与重编译](https://github.com/GitPupil/FoxTunnel/actions/workflows/windows-release.yml) |
+| macOS 13+，Intel 和 Apple Silicon | [FoxTunnel-macOS-Universal.zip](https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.2/FoxTunnel-macOS-Universal.zip) | [Mac 安装与 SSH 登录](https://github.com/GitPupil/FoxTunnel/actions/workflows/macos-integration.yml) |
 
 [双平台界面测试](https://github.com/GitPupil/FoxTunnel/actions/workflows/ui.yml)覆盖中英文界面和 Firefox 路由。Mac 安装测试在 Intel 和 Apple Silicon 上使用临时 SSH 服务器，检查密钥登录、原生密码弹窗和并发转发。
 
@@ -84,7 +86,7 @@ FoxTunnel 不提供代理节点、账号或密钥。请准备一台你有权使�
 ## 第一次使用
 
 1. 准备一台允许 SSH 动态端口转发的服务器。确认本机已安装 OpenSSH 客户端、curl 和 Firefox，先运行一次 Firefox 创建配置。建议使用专用普通账户。
-2. 解压 v2.6.1 正式版安装包，Windows 运行 `FoxTunnel.exe`，Mac 将 `FoxTunnel.app` 拖入“应用程序”再打开。首次启动会进入向导。已有配置时，从 **连接与 Firefox 设置** 也能测试连接。
+2. 解压 v2.6.2 正式版安装包，Windows 运行 `FoxTunnel.exe`，Mac 将 `FoxTunnel.app` 拖入“应用程序”再打开。首次启动会进入向导。已有配置时，从 **连接与 Firefox 设置** 也能测试连接。
 3. 选用私钥或 SSH 配置可继续使用别名和 SSH Agent。选择 **SSH 密码** 时，填写真实域名或 IP、端口（默认 22）和用户名。此模式跳过 SSH 配置文件，要求服务器允许密码认证。测试和开启代理时分别在系统弹窗中输入密码，同一会话的隧道共用一次输入。向导默认 4 条隧道，1080 被占用时自动选择可用本机端口。
 4. 点击 **测试连接**。首次出现主机指纹时，通过服务器控制台或管理员独立核对 SHA-256 指纹，完全一致再确认。确认会立即追加主机公钥到 `~/.ssh/known_hosts`，即使随后登录失败也会保留。跳板机等无法自动核对的配置请先用系统 SSH 验证。测试只检查登录和临时本机 SOCKS5 响应，不验证外网转发或出口 IP。
 5. 点击 **下一步 · Firefox**，核对浏览器配置和保存动作。发现配置时向导会预选自动切换。选择 **保持现状** 可跳过浏览器修改。更改代理模式后请完全退出 Firefox 并重开一次。
@@ -194,7 +196,7 @@ Firefox 始终连接同一个 SOCKS5 端口。每条隧道使用独立 SSH 进�
 
 使用 Windows 或 macOS、go.mod 指定的 Go 工具链和 Python 3.10+。在仓库根目录执行以下命令。
 
-[目录结构与开发说明](CONTRIBUTING.md) · 仅构建当前平台时，在仓库根目录运行 `go build ./cmd/foxtunnel`。
+[目录结构与开发说明](CONTRIBUTING.md) · 仅构建当前平台时，在仓库根目录运行 `go generate ./cmd/foxtunnel`，再运行 `go build ./cmd/foxtunnel`。
 
 ```sh
 go mod download

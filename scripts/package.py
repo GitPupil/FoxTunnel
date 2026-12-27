@@ -27,6 +27,7 @@ def common(z):
     for mod in ('github.com/energye/systray','github.com/ebitengine/purego'):
         d=P(json.loads(subprocess.check_output(['go','list','-m','-json',mod]))['Dir'])
         entry(z,'licenses/'+d.name+'.txt',(d/'LICENSE').read_bytes())
+subprocess.run(['go','generate','./cmd/foxtunnel'],check=True)
 win=build('windows','amd64')
 pe=struct.unpack_from('<I',win,60)[0]
 assert win[pe:pe+4]==b'PE\0\0' and struct.unpack_from('<H',win,pe+24+68)[0]==2
@@ -44,11 +45,12 @@ for i,(arch,cpu) in enumerate([('amd64',0x01000007),('arm64',0x0100000c)]):
     fat.extend(data)
     (out/('mac-'+arch)).unlink()
 info=dict(CFBundleExecutable='FoxTunnel',CFBundleIdentifier='local.foxtunnel.desktop',
-          CFBundleName='FoxTunnel',CFBundleDisplayName='FoxTunnel',CFBundlePackageType='APPL',
-          CFBundleShortVersionString='2.6.1',CFBundleVersion='2610',CFBundleInfoDictionaryVersion='6.0',
+          CFBundleIconFile='FoxTunnel.icns',CFBundleName='FoxTunnel',CFBundleDisplayName='FoxTunnel',CFBundlePackageType='APPL',
+          CFBundleShortVersionString='2.6.2',CFBundleVersion='2620',CFBundleInfoDictionaryVersion='6.0',
           LSUIElement=True,LSMinimumSystemVersion='13.0',NSHighResolutionCapable=True)
 with zipfile.ZipFile(out/'FoxTunnel-macOS-Universal.zip','w') as z:
     entry(z,'FoxTunnel.app/Contents/Info.plist',plistlib.dumps(info))
+    entry(z,'FoxTunnel.app/Contents/Resources/FoxTunnel.icns',P('ui/icons/FoxTunnel.icns').read_bytes())
     entry(z,'FoxTunnel.app/Contents/MacOS/FoxTunnel',fat,0o755)
     common(z)
 with (out/'FoxTunnel-SHA256SUMS.txt').open('w',encoding='ascii',newline='\n') as f:

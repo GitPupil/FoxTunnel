@@ -1,19 +1,15 @@
 package app
 
 import (
-	"bytes"
-	"encoding/binary"
-	tray "github.com/energye/systray"
-	"image"
-	"image/color"
-	"image/png"
-	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"syscall"
 	"time"
 	"unsafe"
+
+	assets "foxtunnel"
+	tray "github.com/energye/systray"
 )
 
 func systemLanguage() string {
@@ -57,33 +53,10 @@ func alert(s string) {
 	title, _ := syscall.UTF16PtrFromString("FoxTunnel")
 	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(msg)), uintptr(unsafe.Pointer(title)), 0)
 }
-func icon(n int) []byte {
-	col := []color.RGBA{{99, 121, 146, 255}, {228, 141, 16, 255}, {4, 161, 112, 255}}[n]
-	img := image.NewRGBA(image.Rect(0, 0, 32, 32))
-	for x := 0; x < 32; x++ {
-		for y := 0; y < 32; y++ {
-			a, b := math.Abs(float64(x)-15.5), float64(y)-15.5
-			r := math.Hypot(a, b)
-			if r < 15.8 {
-				img.Set(x, y, col)
-			}
-			if (a < 1.7 && y >= 4 && y <= 16) || (r < 11 && r > 7.5 && (a > 4 || b > 0)) {
-				img.Set(x, y, color.White)
-			}
-		}
-	}
-	var data, ico bytes.Buffer
-	png.Encode(&data, img)
-	ico.Write([]byte{0, 0, 1, 0, 1, 0, 32, 32, 0, 0, 1, 0, 32, 0})
-	binary.Write(&ico, binary.LittleEndian, uint32(data.Len()))
-	binary.Write(&ico, binary.LittleEndian, uint32(22))
-	ico.Write(data.Bytes())
-	return ico.Bytes()
-}
 func runTray() {
 	tray.Run(func() {
 		tray.SetOnClick(func(m tray.IMenu) { m.ShowMenu() })
-		tray.SetIcon(icon(0))
+		tray.SetIcon(assets.TrayIcon("off"))
 		items := make([]*tray.MenuItem, len(titles))
 		for i, t := range titles {
 			if i == langAuto || i == ccDefault || i == start || i == settings || i == quit {
@@ -107,8 +80,8 @@ func runTray() {
 		for {
 			v := snapshot()
 			if v != last {
-				if v.Color != last.Color {
-					tray.SetIcon(icon(v.Color))
+				if v.trayState() != last.trayState() {
+					tray.SetIcon(assets.TrayIcon(v.trayState()))
 				}
 				tray.SetTooltip("FoxTunnel · " + v.Language.text(v.Status) + "  " + v.IP)
 				for i, item := range items {

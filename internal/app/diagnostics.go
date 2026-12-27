@@ -94,6 +94,15 @@ func planBrowser(ps []Profile, oldPort, newPort int) ([]localEdit, bool, error) 
 		if err != nil && !os.IsNotExist(err) {
 			return nil, false, err
 		}
+		if strings.HasPrefix(string(data), legacyHeader) {
+			legacy, e := legacyPlan(p.Path, data, oldPort, newPort)
+			if e != nil {
+				return nil, false, e
+			}
+			managed = true
+			edits = append(edits, legacy...)
+			continue
+		}
 		if n := strictPort(string(data)); n != 0 {
 			managed = true
 			if n != newPort {
@@ -123,7 +132,7 @@ func planBrowser(ps []Profile, oldPort, newPort int) ([]localEdit, bool, error) 
 		if e == nil && !ownedPAC(old) {
 			return nil, false, errors.New("custom PAC")
 		}
-		if string(old) != pacData(newPort) {
+		if !samePAC(old, []byte(pacData(newPort))) {
 			edits = append(edits, localEdit{path, old, []byte(pacData(newPort)), os.IsNotExist(e)})
 		}
 	}
@@ -131,6 +140,13 @@ func planBrowser(ps []Profile, oldPort, newPort int) ([]localEdit, bool, error) 
 }
 
 func applyEdits(edits []localEdit) (err error) {
+	for _, edit := range edits {
+		if filepath.Base(edit.path) == "user.js" && strings.HasPrefix(string(edit.old), legacyHeader) {
+			if err := backupLegacy(edit); err != nil {
+				return err
+			}
+		}
+	}
 	applied := 0
 	defer func() {
 		if err == nil {

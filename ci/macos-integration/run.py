@@ -25,7 +25,7 @@ from endpoints import Endpoint, HOST, LOCAL, reply
 
 OUT = Path('results')
 ZIP = 'FoxTunnel-macOS-Universal.zip'
-SHA = '38b4f23e85919b1aca15fe54d88608b2859a6b19372055814d74bfcd2dcf41dd'
+SHA = 'f62c167370d222668e0502b73febd2c079b1b0ee465f03fd2fab18522188daad'
 APP = Path.home() / 'Applications/FoxTunnel.app'
 BIN = APP / 'Contents/MacOS/FoxTunnel'
 ARCH = platform.machine()
@@ -41,7 +41,7 @@ def record(label, status='PASS'):
 
 
 def report():
-    title = f'FoxTunnel v2.6.1 · macOS {platform.mac_ver()[0]} · {ARCH}'
+    title = f'FoxTunnel v2.6.2 · macOS {platform.mac_ver()[0]} · {ARCH}'
     lines = [f'## {title}', '', '| Check / 检查 | Result / 结果 |', '|---|---|']
     body = ['<!doctype html><meta charset=utf-8><title>FoxTunnel</title>',
             '<style>body{font:16px/1.6 system-ui;max-width:960px;margin:4% auto;color:#173149}'
@@ -90,7 +90,9 @@ def install(tmp, stack):
     subprocess.run(['ditto', src, APP], check=True)
     info = plistlib.loads((APP / 'Contents/Info.plist').read_bytes())
     require(info['CFBundleIdentifier'] == 'local.foxtunnel.desktop' and
-            info['CFBundleShortVersionString'] == '2.6.1' and info['CFBundleVersion'] == '2610', stage)
+            info['CFBundleShortVersionString'] == '2.6.2' and info['CFBundleVersion'] == '2620', stage)
+    require(info.get('CFBundleIconFile') == 'FoxTunnel.icns' and
+            (APP / 'Contents/Resources/FoxTunnel.icns').read_bytes() == Path('ui/icons/FoxTunnel.icns').read_bytes(), 'installed icon mismatch')
     require(os.access(BIN, os.X_OK) and BIN.read_bytes() == (src / 'Contents/MacOS/FoxTunnel').read_bytes(), stage)
     require(set(subprocess.check_output(['lipo', '-archs', BIN], text=True).split()) == {'arm64','x86_64'}, stage)
     record(stage)

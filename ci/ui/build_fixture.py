@@ -20,11 +20,13 @@ def build(tmp, target=None):
     target = target or ("darwin" if sys.platform == "darwin" else "windows")
     module = tmp / "source"
     module.mkdir()
-    for name in ("go.mod", "go.sum", "assets.go", "PRIVACY.md", "DISCLAIMER.md"):
+    for name in ("go.mod", "go.sum", "assets.go", "icons_windows.go", "icons_darwin.go", "PRIVACY.md", "DISCLAIMER.md"):
         shutil.copyfile(ROOT / name, module / name)
     for name in ("cmd", "internal", "ui"):
         shutil.copytree(ROOT / name, module / name,
                         ignore=shutil.ignore_patterns("*_test.go", "__pycache__"))
+    (module / "docs/images").mkdir(parents=True)
+    shutil.copyfile(ROOT / "docs/images/foxtunnel.svg", module / "docs/images/foxtunnel.svg")
     src = module / "internal/app"
     shutil.copyfile(FIXTURES / "driver.go", src / "driver.go")
     patch(src / "main.go", "func Run() {", "func Run() { if uiSetup(){return}")
@@ -55,6 +57,7 @@ def build(tmp, target=None):
               }
               return nil''')
         patch(src / "tray_windows.go", "last = v", """last = v
+          tray.InspectIcon(assets.TrayIcon(v.trayState()))
           exercise(v,func(i int,s string,on bool){tray.Inspect(items[i],s,on)},
              func(i int){tray.Invoke(items[i])})""")
         exe = tmp / "FoxTunnel.exe"

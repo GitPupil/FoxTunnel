@@ -1,5 +1,21 @@
 # FoxTunnel · Changelog
 
+## [v2.6.2](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.2) · 正式版 / Stable
+
+### 简体中文
+
+- Windows 程序和快捷方式、Mac 应用、托盘、设置页、监控页和浏览器标签页统一使用狐狸图标。托盘灰色表示关闭，橙色表示连接中、检测中或部分可用，绿色表示就绪，红色表示连接失败或恢复异常。
+- 首次识别出与已保存端口匹配的旧版 AliyunTray 托管配置时，先备份再迁移，保留原有自动或手动模式及旧 PAC。自定义或冲突文件不自动覆盖。迁移后请完全退出并重新打开 Firefox。
+- 修复旧版配置和 PAC 换行差异导致的诊断误报。隐私面板保存成功后自动收起，第三方出口 IP 查询仍默认关闭。
+- 更新中英文截图、操作演示及跨平台图标生成、安装与验证流程。
+
+### English
+
+- The Windows executable and its shortcuts, Mac app, tray, settings, monitor and browser tabs now share the fox logo. Gray means off, amber means connecting, checking or partially available, green means ready, and red indicates a connection or restoration failure.
+- FoxTunnel backs up matching AliyunTray profiles before migrating them. It preserves the saved port, automatic or manual mode and legacy PAC. Custom or conflicting files are left alone. Quit and reopen Firefox after migration.
+- Fixed false diagnostic warnings for recognized legacy profiles and PAC line endings. The privacy panel collapses after a successful save. Third-party exit IP checks remain off by default.
+- Refreshed bilingual screenshots and demos. Builds now generate and check native icons and verify packaged resources.
+
 ## [v2.6.1](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.1) · 正式版 / Stable
 
 ### 简体中文

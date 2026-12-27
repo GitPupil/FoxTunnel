@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-en="FoxTunnel · Connection settings">FoxTunnel · 连接设置</title>
+<link rel="icon" type="image/svg+xml" href="{{logo}}">
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#1c2a3b;background:#f3f5f8;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
@@ -7,7 +8,7 @@ main{margin:26px auto;width:min(736px,94%)}
 header,footer,h1,h2{display:flex;align-items:center;gap:12px}
 header,footer{justify-content:space-between}
 h1{margin:0;font-size:26px;letter-spacing:-.7px;color:#17263c}
-svg{width:40px;height:40px}
+.brand{width:40px;height:40px}
 small,p{color:#54657b;font-size:13px}
 header{flex-wrap:wrap} header small{margin-left:auto} .lang-picker select{margin:0;width:auto;max-width:100%;padding:6px 10px;font-size:13px} header small{border:1px solid #ced9e4;padding:5px 12px;border-radius:20px}
 article{background:white;border:1px solid #dce3ec;border-radius:16px;padding:22px 26px;margin:18px 0;box-shadow:0 3px 6px #17304705}
@@ -66,7 +67,7 @@ section>div{min-width:0}
 </style>
 <main>
 <header>
-<h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#173149"/><path d="M6 7l10 6h8L34 7l-2 17-12 10L8 24z" fill="#ff8b40"/><path d="M8 18l9 5 3 7 3-7 9-5-2 7-10 9-10-9z" fill="#fff3dc"/><path d="M17 29h6l-3 3z" fill="#173149"/></svg>FoxTunnel</h1>
+<h1><img class="brand" src="{{logo}}" alt="">FoxTunnel</h1>
 <small data-en="Local only · Manual start">仅限本机　·　手动启动</small>{{template "picker"}}
 </header>
 {{template "privacy" .}}

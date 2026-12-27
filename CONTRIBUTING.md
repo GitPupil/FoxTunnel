@@ -33,6 +33,19 @@ Search [Issues](https://github.com/GitPupil/FoxTunnel/issues) before filing a bu
 | `ci/` | 界面、SSH、安装包和主页验证 | UI, SSH, release and homepage checks |
 | `docs/images/` | 项目图标、截图和演示 | Logo, screenshots and demos |
 
+## 应用图标 · Application icons
+
+图标源文件为 `docs/images/foxtunnel.svg`。修改后从仓库根目录执行下列命令并保留 `ui/icons/` 下的生成资源。Windows 的 `.syso` 是临时构建产物。打包脚本会自动运行 `go generate`。
+
+Edit `docs/images/foxtunnel.svg`, then run the commands below at the repository root. Include the generated files under `ui/icons/`. The packaging script runs `go generate` to create the untracked Windows resource object.
+
+```sh
+python -m pip install -r ci/requirements-icons.txt
+python scripts/icons.py
+python scripts/package.py
+python ci/check_icons.py --dist dist
+```
+
 ## 本地检查 · Local checks
 
 ```sh
