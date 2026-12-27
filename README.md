@@ -194,14 +194,16 @@ Firefox 始终连接同一个 SOCKS5 端口。每条隧道使用独立 SSH 进�
 
 使用 Windows 或 macOS、go.mod 指定的 Go 工具链和 Python 3.10+。在仓库根目录执行以下命令。
 
+[目录结构与开发说明](CONTRIBUTING.md) · 仅构建当前平台时，在仓库根目录运行 `go build ./cmd/foxtunnel`。
+
 ```sh
 go mod download
 go mod verify
 go vet ./...
 go test ./...
-python package.py
+python scripts/package.py
 ```
 
-如系统使用 `python3`，请替换命令名。脚本在 `dist/` 生成两个平台的 ZIP 和校验文件。可选运行 `python test_switch.py`，在独立的临时 Firefox 配置和回环测试服务中验证切换。可通过环境变量 `FIREFOX_BIN` 指定浏览器路径。常规单元测试不需要 SSH 账户。
+如系统使用 `python3`，请替换命令名。脚本在 `dist/` 生成两个平台的 ZIP 和校验文件。可选运行 `python ci/ui/test_switch.py`，在独立的临时 Firefox 配置和回环测试服务中验证切换。可通过环境变量 `FIREFOX_BIN` 指定浏览器路径。常规单元测试不需要 SSH 账户。
 
 项目代码采用 MIT 许可证。分发包在 `licenses/` 保留 Go、purego 和 systray 的许可文本。FoxTunnel 是独立项目，与 Mozilla 或云服务商无隶属关系。

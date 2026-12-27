@@ -2,9 +2,9 @@ name: Go vulnerability checks
 on:
   push:
     branches: [main]
-    paths: ['*.go', 'go.*', '.github/workflows/go-vuln.yml']
+    paths: ['**/*.go', 'go.*', 'ui/**', 'internal/app/remote/**', 'PRIVACY.md', 'DISCLAIMER.md', '.github/workflows/go-vuln.yml']
   pull_request:
-    paths: ['*.go', 'go.*', '.github/workflows/go-vuln.yml']
+    paths: ['**/*.go', 'go.*', 'ui/**', 'internal/app/remote/**', 'PRIVACY.md', 'DISCLAIMER.md', '.github/workflows/go-vuln.yml']
   schedule:
     - cron: '37 3 * * 1'
   workflow_dispatch:

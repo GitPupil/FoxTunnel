@@ -17,7 +17,7 @@ from endpoints import Endpoint, LOCAL
 
 async def run(tmp, ep, known, original, duration):
     exe = tmp / 'test.exe'
-    subprocess.run(['go', 'test', '-c', '-tags=ssh_integration', '-o', exe, '.'], check=True)
+    subprocess.run(['go', 'test', '-c', '-tags=ssh_integration', '-o', exe, './internal/app'], check=True)
     key = tmp / 'key'
     # Use the system client to create an identity with native file permissions.
     keygen = str(Path(os.environ['SystemRoot']) / 'System32/OpenSSH/ssh-keygen.exe') if os.name == 'nt' else '/usr/bin/ssh-keygen'

@@ -1,5 +1,5 @@
 // Compiled only in the temporary UI build. Never use the host's profiles.
-package main
+package app
 
 import (
 	"encoding/json"

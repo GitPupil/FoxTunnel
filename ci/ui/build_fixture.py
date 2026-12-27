@@ -18,15 +18,16 @@ def patch(path, original, replacement):
 
 def build(tmp, target=None):
     target = target or ("darwin" if sys.platform == "darwin" else "windows")
-    src = tmp / "source"
-    src.mkdir()
-    for pattern in ("*.go", "*.html", "go.mod", "go.sum", "FoxTunnel.pac",
-                    "PRIVACY.md", "DISCLAIMER.md", "cc_guard.py", "cc_verify.py"):
-        for path in ROOT.glob(pattern):
-            if not path.name.endswith("_test.go"):
-                shutil.copyfile(path, src / path.name)
+    module = tmp / "source"
+    module.mkdir()
+    for name in ("go.mod", "go.sum", "assets.go", "PRIVACY.md", "DISCLAIMER.md"):
+        shutil.copyfile(ROOT / name, module / name)
+    for name in ("cmd", "internal", "ui"):
+        shutil.copytree(ROOT / name, module / name,
+                        ignore=shutil.ignore_patterns("*_test.go", "__pycache__"))
+    src = module / "internal/app"
     shutil.copyfile(FIXTURES / "driver.go", src / "driver.go")
-    patch(src / "main.go", "func main() {", "func main() { if uiSetup(){return}")
+    patch(src / "main.go", "func Run() {", "func Run() { if uiSetup(){return}")
     patch(src / "main.go", '"127.0.0.1:47183"', '"127.0.0.1:0"')
     patch(src / f"tray_{target}.go", "func alert(s string) {",
           'func alert(s string) {panic(s)}\nfunc unusedAlert(s string){')
@@ -41,8 +42,8 @@ def build(tmp, target=None):
     env = dict(os.environ, GOOS=target, CGO_ENABLED="0")
     if target == "windows":
         env["GOARCH"] = "amd64"
-        subprocess.run(["go", "mod", "vendor"], cwd=src, env=env, check=True)
-        tray = src / "vendor/github.com/energye/systray"
+        subprocess.run(["go", "mod", "vendor"], cwd=module, env=env, check=True)
+        tray = module / "vendor/github.com/energye/systray"
         shutil.copyfile(FIXTURES / "menu_windows.go", tray / "ui_windows.go")
         # Service desktops may have no Explorer notification area. Still create
         # and query the real HMENU and dispatch WM_COMMAND to the tray window.
@@ -67,6 +68,6 @@ def build(tmp, target=None):
             CFBundleExecutable="FoxTunnel", CFBundleName="FoxTunnel",
             CFBundleIdentifier="local.foxtunnel.uitest", CFBundlePackageType="APPL",
             LSUIElement=True)))
-    subprocess.run(["go", "build", "-trimpath", "-buildvcs=false", "-o", str(exe), "."],
-                   cwd=src, env=env, check=True)
+    subprocess.run(["go", "build", "-trimpath", "-buildvcs=false", "-o", str(exe), "./cmd/foxtunnel"],
+                   cwd=module, env=env, check=True)
     return exe

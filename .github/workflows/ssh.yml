@@ -16,7 +16,7 @@ on:
     - cron: '17 4 * * 0'
   push:
     branches: [main]
-    paths: ['*.go', 'go.*', 'ci/ssh/**', 'ci/requirements.txt', 'ci/macos-integration/endpoints.py', '.github/workflows/ssh.yml']
+    paths: ['**/*.go', 'go.*', 'ui/**', 'internal/app/remote/**', 'PRIVACY.md', 'DISCLAIMER.md', 'ci/ssh/**', 'ci/requirements.txt', 'ci/macos-integration/endpoints.py', '.github/workflows/ssh.yml']
 
 permissions:
   contents: read

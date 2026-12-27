@@ -191,14 +191,16 @@ Automatic mode manages `user.js` and `FoxTunnel.pac` in the selected Firefox pro
 
 Use Windows or macOS with the Go toolchain specified by go.mod and Python 3.10 or newer. Run these commands from the repository root.
 
+[Repository layout and contributing](CONTRIBUTING.md) · To build just the current platform, run `go build ./cmd/foxtunnel` from the repository root.
+
 ```sh
 go mod download
 go mod verify
 go vet ./...
 go test ./...
-python package.py
+python scripts/package.py
 ```
 
-Use `python3` if needed. The script writes both archives and their checksum file to `dist/`. Optionally run `python test_switch.py` with Firefox installed. It uses a temporary profile and local test servers. Set `FIREFOX_BIN` to override the executable path. Default unit tests require no SSH account.
+Use `python3` if needed. The script writes both archives and their checksum file to `dist/`. Optionally run `python ci/ui/test_switch.py` with Firefox installed. It uses a temporary profile and local test servers. Set `FIREFOX_BIN` to override the executable path. Default unit tests require no SSH account.
 
 FoxTunnel is MIT licensed. Packages include Go, purego and systray license texts in `licenses/`. This independent project is unaffiliated with Mozilla and cloud providers.

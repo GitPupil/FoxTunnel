@@ -268,7 +268,7 @@ def pac(root):
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
             env["FIREFOX_BIN"] = pw.firefox.executable_path
-    subprocess.run([sys.executable, "test_switch.py"], cwd=ROOT, env=env, check=True, timeout=140)
+    subprocess.run([sys.executable, "ci/ui/test_switch.py"], cwd=ROOT, env=env, check=True, timeout=140)
 
 
 def report():

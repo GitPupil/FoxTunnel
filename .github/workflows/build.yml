@@ -46,7 +46,7 @@ jobs:
           python-version: '3.12'
       - run: go mod download
       - run: go mod verify
-      - run: python package.py
+      - run: python scripts/package.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: FoxTunnel-packages

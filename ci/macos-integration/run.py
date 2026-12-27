@@ -77,7 +77,7 @@ def install(tmp, stack):
     require(f'{SHA}  {ZIP}' in sums and hashlib.sha256(path.read_bytes()).hexdigest() == SHA, stage)
     with zipfile.ZipFile(path) as z:
         require(z.testzip() is None, stage)
-        pac = Path('FoxTunnel.pac').read_bytes().replace(b'\r\n',b'\n')
+        pac = Path('ui/FoxTunnel.pac').read_bytes().replace(b'\r\n',b'\n')
         require(pac.count(b':1080;')==1 and z.read('FoxTunnel.app/Contents/MacOS/FoxTunnel').count(pac)==2, 'embedded PAC mismatch')
     record(stage)
     stage = 'Install to ~/Applications, version and slices / 安装、版本与架构'

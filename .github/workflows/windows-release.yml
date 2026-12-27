@@ -43,7 +43,9 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           go mod verify
           if ($LASTEXITCODE) { exit 1 }
-          go build -trimpath -buildvcs=false -ldflags "-s -w -H=windowsgui" -o rebuilt.exe .
+          # Older release tags built the executable at the module root.
+          $entry = if (Test-Path cmd/foxtunnel/main.go) { "./cmd/foxtunnel" } else { "." }
+          go build -trimpath -buildvcs=false -ldflags "-s -w -H=windowsgui" -o rebuilt.exe $entry
           if ($LASTEXITCODE) { exit 1 }
           $file = 'FoxTunnel-Windows-x64.zip'
           $actual = (Get-FileHash "release/$file" -Algorithm SHA256).Hash

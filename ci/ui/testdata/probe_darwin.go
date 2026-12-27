@@ -1,4 +1,4 @@
-package main
+package app
 
 func inspectMenu(v View) {
 	if button == 0 || len(items) != len(titles) {
