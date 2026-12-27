@@ -11,8 +11,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     env:
-      VERSION: v2.6.0
-      ARCHIVE_SHA256: 2e8d3904aaf54e742f965951b69ff772ff2528d199d962d3057d4e66dfb89411
+      VERSION: v2.6.1
+      ARCHIVE_SHA256: 9a74435f024619ec54956e9e2897327a6106788ef1aeb9e319010ad1ae34b309
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -32,7 +32,7 @@ jobs:
           }
           $mac = 'FoxTunnel-macOS-Universal.zip'
           $hash = (Get-FileHash "release/$mac").Hash
-          if ($hash -ne 'd16fb66f012babe20f0914c93c6a7bfb17ebc2840c881d2c19e6840d908c24e7' -or (Get-Content release/FoxTunnel-SHA256SUMS.txt) -notcontains "$hash  $mac") { throw 'Mac checksum mismatch' }
+          if ($hash -ne 'f2aa21c726bd864adb1214a69645c7158bc13e799c9cfd0d0c858df7c6d49abb' -or (Get-Content release/FoxTunnel-SHA256SUMS.txt) -notcontains "$hash  $mac") { throw 'Mac checksum mismatch' }
           Write-Output 'PASS anonymous downloads and Mac archive verification'
       - name: Check Windows archive and reproduce the executable from the release tag
         env:

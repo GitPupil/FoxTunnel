@@ -5,6 +5,8 @@ on:
     paths: ['*.md', 'docs/**', 'ci/**/README.md', 'ci/check_home.py', '.github/workflows/homepage.yml']
   pull_request:
     paths: ['*.md', 'docs/**', 'ci/**/README.md', 'ci/check_home.py', '.github/workflows/homepage.yml']
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +21,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 ci/check_home.py
-      - name: Verify public v2.6.0 checksum manifest
+      - name: Verify public v2.6.1 checksum manifest
+        if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'v2.6.1'
         run: |
-          curl --fail --silent --show-error --location --retry 3 https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.0/FoxTunnel-SHA256SUMS.txt -o "$RUNNER_TEMP/manifest"
-          echo "00a60475bde3c25e370fa3dd419ff678cee478667d4bb779f3c7ae084032b2c0  $RUNNER_TEMP/manifest" | sha256sum --check
+          curl --fail --silent --show-error --location --retry 3 https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.1/FoxTunnel-SHA256SUMS.txt -o "$RUNNER_TEMP/manifest"
+          echo "dd2da5411ab315e72e2953a12954417882198f6a75d55ec70391aad4a1a937da  $RUNNER_TEMP/manifest" | sha256sum --check

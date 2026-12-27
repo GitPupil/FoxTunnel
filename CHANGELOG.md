@@ -1,5 +1,19 @@
 # FoxTunnel · Changelog
 
+## [v2.6.1](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.1) · 正式版 / Stable
+
+### 简体中文
+
+- 在访问文件系统前检查 SSH 私钥路径，拒绝父目录跳转、UNC 共享、Windows 设备路径和可能被 SSH 展开的特殊标记。增加中文及带空格路径的回归测试。
+- 升级时请先退出旧版，再解压对应平台的 ZIP。原有配置和隐私偏好会保留。如果旧路径不再适用，请重新选择本机普通文件，使用绝对路径或 `~/.ssh/…`，避免 `..`、`%` 和 `${…}`。
+- 自动化测试使用的 Playwright 从 1.56.0 升至 1.66.1。客户端无需安装 Playwright。新增 CodeQL、依赖扫描和多隧道恢复测试，并更新双语主页、演示和常见问题。
+
+### English
+
+- Validate SSH private key paths before filesystem access. Reject parent traversal, UNC shares, Windows device paths and tokens that SSH may expand. Regression tests cover Chinese characters and spaces.
+- Quit the old app and extract the ZIP for your platform. Existing settings and privacy preferences carry over. If a saved path is rejected, select a regular local file using an absolute path or `~/.ssh/…`. Avoid `..`, `%` and `${…}`.
+- Updated Playwright from 1.56.0 to 1.66.1 for automated tests only. Added CodeQL, dependency scanning and multi-tunnel recovery tests, plus bilingual demos and FAQs.
+
 ## [v2.6.0](https://github.com/GitPupil/FoxTunnel/releases/tag/v2.6.0) · 正式版 / Stable
 
 ### 简体中文
