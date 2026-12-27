@@ -25,7 +25,7 @@ from endpoints import Endpoint, HOST, LOCAL, reply
 
 OUT = Path('results')
 ZIP = 'FoxTunnel-macOS-Universal.zip'
-SHA = 'f2aa21c726bd864adb1214a69645c7158bc13e799c9cfd0d0c858df7c6d49abb'
+SHA = '38b4f23e85919b1aca15fe54d88608b2859a6b19372055814d74bfcd2dcf41dd'
 APP = Path.home() / 'Applications/FoxTunnel.app'
 BIN = APP / 'Contents/MacOS/FoxTunnel'
 ARCH = platform.machine()

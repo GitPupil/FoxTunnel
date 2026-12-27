@@ -25,4 +25,4 @@ jobs:
         if: github.event_name == 'workflow_dispatch' || github.event.release.tag_name == 'v2.6.1'
         run: |
           curl --fail --silent --show-error --location --retry 3 https://github.com/GitPupil/FoxTunnel/releases/download/v2.6.1/FoxTunnel-SHA256SUMS.txt -o "$RUNNER_TEMP/manifest"
-          echo "dd2da5411ab315e72e2953a12954417882198f6a75d55ec70391aad4a1a937da  $RUNNER_TEMP/manifest" | sha256sum --check
+          echo "dc175e45da50bdfc15e58fdbbcd131f3d789921119f895af9f4288206c27b87c  $RUNNER_TEMP/manifest" | sha256sum --check
